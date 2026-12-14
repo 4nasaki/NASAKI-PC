@@ -45,9 +45,9 @@ object RuntimeComponentCatalog {
         RuntimeComponent(
             "Mali graphics path",
             "Vulkan/OpenGL bridge for Mali devices",
-            "https://github.com/GunaCharanTeja/WinlatorMali",
-            "EXPERIMENTAL / UNVERIFIED",
-            "A community fork is a research lead, not proof of support for this exact phone."
+            "https://github.com/JimVulkan/mali-panvk",
+            "PROMISING CANDIDATE / DEVICE UNVERIFIED",
+            "PanVK kbase reports Mali-G720 testing on other devices; exact phone/kernel compatibility still requires validation."
         )
     )
 }
