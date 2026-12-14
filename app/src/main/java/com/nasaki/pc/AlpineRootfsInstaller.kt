@@ -168,6 +168,7 @@ object AlpineRootfsInstaller {
                 backupRoot.renameTo(rootfs)
             }
             stagedRoot.deleteRecursively()
+            archive.delete()
             partial.delete()
             Result(false, error.message ?: error.javaClass.simpleName)
         }
