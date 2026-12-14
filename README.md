@@ -1,41 +1,55 @@
 # NASAKI PC
 
-NASAKI PC is an experimental, local-first Android application project exploring compatibility layers for running selected desktop PC games on Android devices.
+NASAKI PC is an experimental, local-first Android application exploring ways to run selected desktop PC games on Android devices. The goal is on-device execution, not cloud streaming.
 
 ## Project status
 
-Early development. The repository contains an Android UI skeleton and a basic device diagnostics screen. It is **not yet a working Windows-game emulator**, and game compatibility has not been demonstrated.
+Early development. The app has a Compose UI, a basic device diagnostics screen, and a local maps/mods content inbox. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
 
 ## Target device profile
 
-Initial development target: Android phone with an ARM64 CPU, Mali-class GPU, and 8 GB RAM. Actual support depends on Android version, graphics-driver capabilities, available memory, thermal limits, and each game's requirements.
+Initial target: ARM64 Android phone with a Mali-class GPU and 8 GB RAM. Actual support depends on Android version, graphics drivers, available memory, thermal limits, and each game's requirements.
 
 ## Planned architecture
 
-- **Android app:** Kotlin and Jetpack Compose for the interface, library, settings, and runtime controls.
-- **Compatibility layer:** investigate Wine for Windows API compatibility.
-- **CPU translation:** investigate Box64/related components for x86_64-to-ARM64 translation, subject to licensing and Android integration feasibility.
-- **Graphics:** evaluate Vulkan support and compatible translation layers such as DXVK. Do not assume Adreno-only drivers such as Turnip work on Mali.
-- **Runtime management:** per-game profiles, configurable containers/prefixes, logs, and safe storage management.
+- **Android app:** Kotlin and Jetpack Compose.
+- **Compatibility:** investigate Wine for Windows API compatibility.
+- **CPU translation:** investigate Box64 and related projects for x86_64-to-ARM64 translation, subject to Android integration and licensing.
+- **Graphics:** evaluate Vulkan device support and translation layers such as DXVK. Do not assume Adreno-only drivers such as Turnip work on Mali.
+- **Game conversion:** investigate native ports/recompilation only where source code, engine tooling, and licenses permit it. A universal automatic conversion of arbitrary closed-source games is not realistic.
+- **Maps & mods:** local content inbox now; future game-specific adapters, safe package inspection, install previews, backups, rollback, and trusted catalogs.
+
+## Current app features
+
+- Android device diagnostics (ABI, CPU cores, RAM, and Android-reported graphics feature flags).
+- Local Maps & Mods inbox: imports ZIP, PAK, PK3, WAD, BSP, MAP, and 7Z files into app-private storage.
+- Imported files are stored only. Automatic extraction and game installation are not implemented yet.
+
+See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md) and [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md).
 
 ## Development principles
 
-1. Run locally on the phone; no cloud game streaming is part of the design.
+1. Run locally on the phone; no cloud game streaming.
 2. Prefer established open-source projects over writing compatibility layers from scratch.
-3. Verify licenses and upstream Android/ARM64 support before integrating dependencies.
+3. Verify upstream support and licenses before integrating dependencies.
 4. Test with small, legally obtained games and demos before attempting demanding commercial titles.
-5. Clearly report unsupported games, crashes, driver limitations, and performance constraints.
+5. Never silently modify game files; use per-game adapters, backups, and rollback.
+6. Clearly report unsupported games, crashes, driver limitations, and performance constraints.
 
 ## Roadmap
 
-- [x] Create the initial Android application skeleton.
-- [x] Add an on-device diagnostics screen for Android version, ABI, CPU cores, RAM, and Android-reported Vulkan feature flags.
-- [ ] Read actual Vulkan device/driver properties and validate graphics API support on target hardware.
+- [x] Create the Android application skeleton.
+- [x] Add basic device diagnostics.
+- [x] Add a local maps/mods file inbox.
+- [x] Document safe game-specific mod installation architecture.
+- [ ] Inspect actual Vulkan device/driver properties on the target phone.
 - [ ] Research and prototype Wine/Box64 integration on Android.
-- [ ] Validate Vulkan graphics translation on the target Mali GPU.
-- [ ] Add per-game configuration and launch management.
+- [ ] Validate graphics translation on the target Mali GPU.
+- [ ] Add a game registry and per-game launch profiles.
+- [ ] Add safe ZIP inspection and package manifests.
+- [ ] Implement a first game-specific map/mod adapter for a compatible open-source game.
 - [ ] Establish a compatibility test suite.
 
 ## Important limitations
 
-Not every Windows game can run on Android. Anti-cheat, DRM, unsupported CPU instructions, graphics APIs, drivers, memory use, and thermal throttling can prevent a game from launching or running acceptably.
+Not every Windows game can run on Android. Anti-cheat, DRM, unsupported CPU instructions, graphics APIs, drivers, memory use, and thermal throttling can prevent a game from launching or running acceptably. Map/mod support is game-specific and does not make an otherwise unsupported game compatible.
