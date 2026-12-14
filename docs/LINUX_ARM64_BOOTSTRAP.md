@@ -109,3 +109,25 @@ installation, implement all of the following:
 
 Alpine under PRoot is a Linux userspace sharing Android's kernel; it is not a VM
 and does not boot a separate Linux kernel.
+
+
+## PRoot ARM64 package build workflow
+
+A manual GitHub Actions workflow, `.github/workflows/build-proot-arm64.yml`,
+now builds `libandroid-shmem`, `libtalloc`, and `proot` for Termux
+`aarch64` using the upstream Termux package build system. The Termux recipe
+repository is checked out at commit
+`d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa`, and the package build system
+performs source checksum validation according to its recipes.
+
+The workflow is manual-only and uploads the resulting Debian packages plus
+SHA-256 sums and provenance for review. It does not put the packages into the
+APK, install them on a phone, or enable the Linux runtime. The builder image
+currently uses the upstream `latest` tag, so this is source-pinned but not yet
+fully toolchain-reproducible; pin the container image digest before treating
+the build as a release-grade reproducible build.
+
+After a successful run, review package contents, dependency metadata, licenses,
+ELF architecture, dynamic dependencies, and runtime loader paths. Do not
+automatically trust or install uploaded artifacts merely because CI produced
+them.
