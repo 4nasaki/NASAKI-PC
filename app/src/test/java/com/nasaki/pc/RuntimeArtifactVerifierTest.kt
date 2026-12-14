@@ -56,4 +56,12 @@ class RuntimeArtifactVerifierTest {
             file.delete()
         }
     }
+    @Test
+    fun alpineRootfsMetadataIsPinnedButNotInstallableWithoutVerifiedDigest() {
+        assertTrue(AlpineRootfsManifest.metadataIsValid())
+        assertEquals("3.25.0", AlpineRootfsManifest.VERSION)
+        assertEquals("aarch64", AlpineRootfsManifest.ARCHITECTURE)
+        assertFalse(AlpineRootfsManifest.isInstallable())
+    }
+
 }
