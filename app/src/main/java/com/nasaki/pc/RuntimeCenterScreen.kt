@@ -57,6 +57,18 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(3.dp))
         Text("RUNTIME COMPONENTS", color = Color(0xFF9A9AA3), fontSize = 10.sp, letterSpacing = 1.5.sp)
+        RuntimeComponentCatalog.components.forEach { component ->
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .background(RuntimeSurface, RoundedCornerShape(11.dp)).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(component.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(component.purpose, color = Color(0xFFB7B7C0), fontSize = 11.sp)
+                Text(component.state, color = Color(0xFFE0B86C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(component.deviceNote, color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+            }
+        }
         RuntimeRow("Local workspace", if (snapshot.value.workspaceReady) "PREPARED" else "NOT PREPARED")
         RuntimeRow("Wine (Windows compatibility)", if (snapshot.value.wineInstalled) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Box64 (x86_64 translation)", if (snapshot.value.box64Installed) "DETECTED" else "NOT INSTALLED")
