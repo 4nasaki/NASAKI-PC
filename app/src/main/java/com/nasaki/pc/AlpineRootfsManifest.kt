@@ -24,7 +24,7 @@ object AlpineRootfsManifest {
 
     // Authenticated in GitHub Actions against the pinned Alpine release signing key.
     const val PINNED_SHA256 = "d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672"
-    const val INSTALLER_IMPLEMENTED = false
+    const val INSTALLER_READY = false
 
     fun metadataIsValid(): Boolean =
         VERSION.isNotBlank() &&
@@ -42,5 +42,5 @@ object AlpineRootfsManifest {
             PINNED_SHA256.length == 64 &&
             PINNED_SHA256.all { it in "0123456789abcdef" }
 
-    fun isInstallable(): Boolean = artifactTrustIsValid() && INSTALLER_IMPLEMENTED
+    fun isInstallable(): Boolean = artifactTrustIsValid() && INSTALLER_READY
 }
