@@ -72,6 +72,22 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug
 
+      - name: Verify PRoot payload inside the built APK
+        if: github.event_name == 'workflow_run'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          unzip -p "$apk" lib/arm64-v8a/libproot-loader.so > /tmp/libproot-loader.so
+          unzip -p "$apk" assets/nasaki-runtime/proot/bin/proot > /tmp/nasaki-proot
+          unzip -p "$apk" assets/nasaki-runtime/proot/lib/libandroid-shmem.so > /tmp/libandroid-shmem.so
+          unzip -p "$apk" assets/nasaki-runtime/proot/lib/libtalloc.so.2 > /tmp/libtalloc.so.2
+          test "$(sha256sum /tmp/libproot-loader.so | cut -d ' ' -f1)" = "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5"
+          test "$(sha256sum /tmp/nasaki-proot | cut -d ' ' -f1)" = "cc40ca2e090178eee6a5a2fa59105cf394e8c83230315abc8aa2aacc56136826"
+          test "$(sha256sum /tmp/libandroid-shmem.so | cut -d ' ' -f1)" = "a7622b6fccf3305e597c3b83b3fea2f96efc4d16d6ceb7f00717e240517acbbf"
+          test "$(sha256sum /tmp/libtalloc.so.2 | cut -d ' ' -f1)" = "742b438c4d09e276985a61d44164c9de207b6d8cc268f3018cb3001961bcb309"
+          printf '%s\n' "All four PRoot runtime binaries are present and byte-for-byte verified in the APK."
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
