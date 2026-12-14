@@ -11,18 +11,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.Key
 import androidx.compose.runtime.LaunchedEffect
 import android.view.InputDevice
-import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,16 +61,14 @@ fun NasakiDesktopScreen(
     Surface(modifier = Modifier.fillMaxSize(), color = DesktopBg) {
         Box(modifier = Modifier.fillMaxSize().focusRequester(focusRequester).onPreviewKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            val code = event.nativeKeyEvent.keyCode
             when {
-                event.isCtrlPressed && code == AndroidKeyEvent.KEYCODE_SPACE -> { startOpen = !startOpen; true }
-                code == AndroidKeyEvent.KEYCODE_ESCAPE && startOpen -> { startOpen = false; true }
-                event.isCtrlPressed && code == AndroidKeyEvent.KEYCODE_Q -> { onExitDesktop(); true }
-                code == AndroidKeyEvent.KEYCODE_BUTTON_B -> { if (startOpen) startOpen = false else activeWindow = null; true }
-                code == AndroidKeyEvent.KEYCODE_BUTTON_START -> { startOpen = !startOpen; true }
-                code == AndroidKeyEvent.KEYCODE_DPAD_CENTER || code == AndroidKeyEvent.KEYCODE_BUTTON_A -> { if (startOpen) { startOpen = false; onRuntime() } else startOpen = true; true }
-                code == AndroidKeyEvent.KEYCODE_BUTTON_X -> { onFiles(); true }
-                code == AndroidKeyEvent.KEYCODE_BUTTON_Y -> { onDiagnostics(); true }
+                event.isCtrlPressed && event.key == Key.Spacebar -> { startOpen = !startOpen; true }
+                event.key == Key.Escape && startOpen -> { startOpen = false; true }
+                event.isCtrlPressed && event.key == Key.Q -> { onExitDesktop(); true }
+                event.key == Key.DirectionCenter || event.key == Key.Enter -> {
+                    if (startOpen) { startOpen = false; onRuntime() } else startOpen = true
+                    true
+                }
                 else -> false
             }
         }.focusable()) {
