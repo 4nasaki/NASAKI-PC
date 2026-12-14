@@ -4,7 +4,7 @@ NASAKI PC is an experimental, local-first Android application exploring ways to 
 
 ## Project status
 
-Early development. The app has a Compose UI, a basic device diagnostics screen, and a local maps/mods content inbox. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
+Early development. The app has a Compose UI, device diagnostics, a local maps/mods inbox, and a runtime center that prepares private folders and checks for runtime component files. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
 
 ## Target device profile
 
@@ -23,7 +23,9 @@ Initial target: ARM64 Android phone with a Mali-class GPU and 8 GB RAM. Actual s
 
 - Android device diagnostics (ABI, CPU cores, RAM, and Android-reported graphics feature flags).
 - Local Maps & Mods inbox: imports ZIP, PAK, PK3, WAD, BSP, MAP, and 7Z files into app-private storage.
-- Imported files are stored only. Automatic extraction and game installation are not implemented yet.
+- Runtime center: checks ARM64 support, reports RAM and available app-storage volume, prepares private workspace folders, and checks for expected Wine, Box64, and graphics bridge files.
+- Runtime checks are preliminary file-presence checks, not proof that a runtime binary is compatible or can launch a game.
+- Imported mod files are stored only. Automatic extraction and game installation are not implemented yet.
 
 See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md) and [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md).
 
@@ -31,7 +33,7 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md) and [Native convers
 
 1. Run locally on the phone; no cloud game streaming.
 2. Prefer established open-source projects over writing compatibility layers from scratch.
-3. Verify upstream support and licenses before integrating dependencies.
+3. Verify upstream support, Android/ARM64 compatibility, and licenses before integrating dependencies.
 4. Test with small, legally obtained games and demos before attempting demanding commercial titles.
 5. Never silently modify game files; use per-game adapters, backups, and rollback.
 6. Clearly report unsupported games, crashes, driver limitations, and performance constraints.
@@ -42,6 +44,7 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md) and [Native convers
 - [x] Add basic device diagnostics.
 - [x] Add a local maps/mods file inbox.
 - [x] Document safe game-specific mod installation architecture.
+- [x] Add local runtime workspace preparation and preliminary component checks.
 - [ ] Inspect actual Vulkan device/driver properties on the target phone.
 - [ ] Research and prototype Wine/Box64 integration on Android.
 - [ ] Validate graphics translation on the target Mali GPU.
@@ -52,4 +55,4 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md) and [Native convers
 
 ## Important limitations
 
-Not every Windows game can run on Android. Anti-cheat, DRM, unsupported CPU instructions, graphics APIs, drivers, memory use, and thermal throttling can prevent a game from launching or running acceptably. Map/mod support is game-specific and does not make an otherwise unsupported game compatible.
+Not every Windows game can run on Android. Anti-cheat, DRM, unsupported CPU instructions, graphics APIs, drivers, memory use, and thermal throttling can prevent a game from launching or running acceptably. Map/mod support does not make an otherwise unsupported game compatible.
