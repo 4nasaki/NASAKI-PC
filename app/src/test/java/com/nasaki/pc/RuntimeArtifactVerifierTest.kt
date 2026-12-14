@@ -62,6 +62,17 @@ class RuntimeArtifactVerifierTest {
         }
     }
     @Test
+    fun prootArm64RuntimeHashesArePinned() {
+        assertTrue(ProotRuntimeManifest.isValid())
+        assertEquals("5.1.107.105", ProotRuntimeManifest.VERSION)
+        assertEquals("aarch64", ProotRuntimeManifest.ARCHITECTURE)
+        assertEquals(64, ProotRuntimeManifest.PROOT_SHA256.length)
+        assertEquals(64, ProotRuntimeManifest.LOADER_SHA256.length)
+        assertEquals(64, ProotRuntimeManifest.SHMEM_SHA256.length)
+        assertEquals(64, ProotRuntimeManifest.TALLOC_SHA256.length)
+    }
+
+    @Test
     fun alpineRootfsDigestIsAuthenticatedAndInstallerIsAvailable() {
         assertTrue(AlpineRootfsManifest.metadataIsValid())
         assertTrue(AlpineRootfsManifest.artifactTrustIsValid())
