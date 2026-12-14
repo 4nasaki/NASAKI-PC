@@ -23,14 +23,12 @@ jobs:
           git -C termux-packages checkout d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa
           test "$(git -C termux-packages rev-parse HEAD)" = "d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa"
 
-      - name: Pull and record the official Termux builder image digest
+      - name: Pull the pinned official Termux builder image
         shell: bash
         run: |
           set -euo pipefail
-          image="ghcr.io/termux/package-builder:latest"
-          docker pull "$image"
-          pinned_image="$(docker image inspect --format='{{index .RepoDigests 0}}' "$image")"
-          test -n "$pinned_image"
+          pinned_image="ghcr.io/termux/package-builder@sha256:670ab362bcc1d35872370544e2df3d413fb227c9ac15bbb28caa88eb65938dd8"
+          docker pull "$pinned_image"
           echo "TERMUX_BUILDER_IMAGE=$pinned_image" >> "$GITHUB_ENV"
           printf '%s\n' "$pinned_image" > builder-image.txt
           printf 'Termux builder image: %s\n' "$pinned_image" >> "$GITHUB_STEP_SUMMARY"
