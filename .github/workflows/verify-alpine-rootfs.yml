@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           expected="0482D84022F52DF1C4E7CD43293ACD0907D9495A"
-          base="https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64"
+          base="https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64"
           archive="alpine-minirootfs-3.25.0-aarch64.tar.gz"
           curl --fail --location --retry 3 --output "$archive" "$base/$archive"
           curl --fail --location --retry 3 --output "$archive.asc" "$base/$archive.asc"
