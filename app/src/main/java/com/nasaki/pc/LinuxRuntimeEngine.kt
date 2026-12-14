@@ -53,7 +53,13 @@ object LinuxRuntimeEngine {
             }.getOrDefault(false) &&
             loader.isFile && loader.canExecute() &&
             RuntimeArtifactVerifier.verifySha256(loader, ProotRuntimeManifest.LOADER_SHA256, 256L * 1024L).valid
-        val rootfsReady = rootfs.isDirectory && rootfsMarker.isFile
+        val rootfsReady = rootfs.isDirectory && rootfsMarker.isFile && runCatching {
+            val markerText = rootfsMarker.readText()
+            markerText.contains("distribution=alpine") &&
+                markerText.contains("version=${AlpineRootfsManifest.VERSION}") &&
+                markerText.contains("architecture=${AlpineRootfsManifest.ARCHITECTURE}") &&
+                markerText.contains(AlpineRootfsManifest.PINNED_SHA256)
+        }.getOrDefault(false)
 
         val detail = when {
             !prootReady && !rootfsReady ->
