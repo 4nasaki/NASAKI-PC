@@ -50,10 +50,29 @@ object SafeTarGzExtractor {
             var entries = 0
             var expanded = 0L
             val directoryModes = mutableListOf<Pair<File, Int>>()
+            var sawEndMarker = false
             BufferedInputStream(GZIPInputStream(FileInputStream(archive))).use { input ->
                 val header = ByteArray(BLOCK_SIZE)
                 while (readBlock(input, header)) {
-                    if (header.all { it.toInt() == 0 }) break
+                    if (header.all { it.toInt() == 0 }) {
+                        val secondEndBlock = ByteArray(BLOCK_SIZE)
+                        if (!readBlock(input, secondEndBlock) || secondEndBlock.any { it.toInt() != 0 }) {
+                            throw UnsafeArchive("TAR archive is missing its second end marker.")
+                        }
+                        val trailing = ByteArray(8192)
+                        var trailingBytes = 0L
+                        while (true) {
+                            val count = input.read(trailing)
+                            if (count < 0) break // Forces GZIPInputStream to validate its trailer/CRC.
+                            trailingBytes += count
+                            if (trailingBytes > 1024L * 1024L ||
+                                trailing.take(count).any { it.toInt() != 0 }) {
+                                throw UnsafeArchive("Unexpected data after TAR end markers.")
+                            }
+                        }
+                        sawEndMarker = true
+                        break
+                    }
                     entries++
                     if (entries > limits.maxEntries) throw UnsafeArchive("Archive has too many entries.")
 
@@ -112,6 +131,7 @@ object SafeTarGzExtractor {
                     if (padding > 0L) skipFully(input, padding)
                 }
             }
+            if (!sawEndMarker) throw UnsafeArchive("TAR archive has no valid end markers.")
             // Apply directory modes last so read-only directories cannot block later entries.
             directoryModes.asReversed().forEach { (directory, mode) -> applyMode(directory, mode) }
             Result(true, entries, expanded, "Archive extracted into isolated staging.")
@@ -193,6 +213,16 @@ object SafeTarGzExtractor {
                 }
             }
             current = current.parentFile
+        }
+    }
+
+    private fun skipFully(input: InputStream, count: Long) {
+        var remaining = count
+        val buffer = ByteArray(8192)
+        while (remaining > 0L) {
+            val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+            if (read < 0) throw UnsafeArchive("Truncated TAR padding.")
+            remaining -= read.toLong()
         }
     }
 
