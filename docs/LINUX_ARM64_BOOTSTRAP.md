@@ -48,7 +48,7 @@ The app currently creates these directories and reports whether they exist. Dire
 
 ## Current implementation boundary
 
-`RuntimeEnvironment` prepares and inspects the private directory layout. The Linux root filesystem status is considered installed only when a future verified installer writes `.nasaki-rootfs-ready` after completing validation. No current code writes that marker, downloads a distribution, extracts archives, or launches Linux processes.
+`RuntimeEnvironment` prepares and inspects the private directory layout. `AlpineRootfsInstaller` now contains the download, pinned SHA-256 verification, staging extraction, Alpine/ELF validation, ready-marker creation, and backup/rollback sequence. It is deliberately not exposed as an install button yet: `AlpineRootfsManifest.INSTALLER_READY` remains false until the complete build/test pass and on-device validation. The Linux process engine remains disabled, and no PRoot executable is installed.
 
 
 ## PRoot source audit (pinned candidate; not yet packaged)
@@ -72,20 +72,21 @@ Reference recipe: https://github.com/termux/termux-packages/blob/master/packages
 `RuntimeArtifactVerifier` now provides:
 - streaming SHA-256 verification with an explicit maximum file size;
 - safe archive-entry resolution beneath a staging directory;
-- symlink target containment checks.
+- safe archive-entry resolution beneath a staging directory, including harmless leading `./` components;
+- symlink target containment checks, with absolute Linux symlink targets rewritten as relative links inside the staged rootfs.
 
-These are validation primitives only. A separate `SafeTarGzExtractor` has now been added for a fresh private staging directory. It streams TAR.GZ entries, validates TAR header checksums and both end markers, drains the gzip stream to validate its trailer/CRC, enforces entry/per-file/expanded-size limits, rejects traversal and unsupported entry types (including hard links and device nodes), permits only contained relative symlinks, and preserves ordinary executable permissions. Unit tests cover normal extraction, executable bits, traversal, hard-link rejection, expanded-size limits and malformed/missing end markers.
+`SafeTarGzExtractor` streams TAR.GZ entries, validates TAR header checksums and both end markers, drains the gzip stream to validate its trailer/CRC, enforces entry/per-file/expanded-size limits, rejects traversal and unsupported entry types (including hard links and device nodes), and preserves ordinary executable permissions. Unit tests cover normal extraction, executable bits, traversal, hard-link rejection, expanded-size limits, malformed end markers, and absolute-symlink rewriting.
 
-The extractor is not connected to a downloader or installer. It does not verify Alpine signatures, activate a rootfs, or write the ready marker. The archive must first pass authenticated signature and pinned SHA-256 verification; only then may a future installer call the extractor and validate the resulting ARM64 rootfs.
+The authenticated Alpine archive was also audited in GitHub Actions against the extractor's supported TAR subset: 520 entries (97 directories, 83 regular files, 340 symlinks), 8,652,431 expanded regular-file bytes, with no unsupported TAR entry types or escaping paths. The workflow additionally resolved and validated `etc/alpine-release`, `etc/os-release`, `bin/busybox`, `bin/sh`, and `lib/ld-musl-aarch64.so.1`; the required executables were verified as ELF64 little-endian AArch64.
 
 
-## Alpine ARM64 rootfs candidate (metadata only)
+## Alpine ARM64 rootfs candidate and installer
 
 The initial distribution candidate is the official Alpine Linux 3.25.0
 aarch64 minirootfs archive:
 
 - Archive: `alpine-minirootfs-3.25.0-aarch64.tar.gz`
-- Official release directory: `https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/`
+- Version-pinned release directory: `https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/`
 - SHA-256 sidecar: the same archive URL with `.sha256` appended
 - Detached signature: the same archive URL with `.asc` appended
 - Published archive size: approximately 4 MB (the installer cap is 32 MiB).
@@ -104,24 +105,28 @@ from Natanael Copa, and the signer fingerprint matched Alpine's published
 fingerprint. The authenticated archive SHA-256 is
 `d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672`; it is now
 pinned in `AlpineRootfsManifest`. The Android app can therefore verify the
-download against this authenticated digest. The install gate nevertheless remains
-locked because the downloader, extraction orchestration, rootfs validation, and
-atomic activation/rollback installer are not integrated yet.
+download against this authenticated digest. `AlpineRootfsInstaller` now
+implements the HTTPS download, size cap, SHA-256 verification, safe staging
+extraction, Alpine release-marker checks, ELF64/AArch64 checks for BusyBox and
+the musl loader, ready-marker creation, and rollback-protected activation.
+The UI install gate remains locked until the installer passes the current CI
+suite and is validated on the POCO X8 Pro; the installer is not yet invoked
+automatically or by a visible install control.
 
 The manual/push-triggered workflow `.github/workflows/verify-alpine-rootfs.yml`
 downloads the exact versioned archive, checks the signing-key fingerprint,
-verifies the detached GPG signature, and emits the authenticated SHA-256 as an
-artifact. No archive is downloaded or extracted by the Android app yet. Before
-enabling installation, implement all of the following:
+verifies the detached GPG signature, audits the TAR layout and required ARM64
+executables, and emits the authenticated SHA-256 as an artifact.
 
-1. Pin the official SHA-256 digest and authenticated release-key fingerprint.
-2. Verify the detached signature and the archive digest before extraction.
-3. Extract only into a fresh staging directory using canonical path containment.
-4. Reject absolute paths, traversal, hard links, device nodes, and unsafe symlinks.
-5. Enforce per-file, total-uncompressed-size, and entry-count limits.
-6. Validate required ARM64 ELF binaries and libraries before writing the ready marker.
-7. Atomically activate the new rootfs; preserve the previous one for rollback.
-8. Run `/usr/bin/uname -m` through the verified PRoot binary on the actual phone.
+Remaining gates before exposing installation:
+
+1. Complete CI tests for the Android installer and TAR/symlink handling.
+2. Test the actual install on the POCO X8 Pro, including interrupted download,
+   insufficient storage, activation failure, and rollback.
+3. Build and audit the pinned PRoot ARM64 packages and integrate their native
+   dependencies into the APK.
+4. Run `/usr/bin/uname -m` through PRoot on the actual phone; only then enable
+   the Linux process engine and terminal session.
 
 Alpine under PRoot is a Linux userspace sharing Android's kernel; it is not a VM
 and does not boot a separate Linux kernel.
