@@ -70,6 +70,8 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
             }
         }
         RuntimeRow("Local workspace", if (snapshot.value.workspaceReady) "PREPARED" else "NOT PREPARED")
+        RuntimeRow("Linux workspace", if (snapshot.value.linuxWorkspaceReady) "PREPARED" else "NOT PREPARED")
+        RuntimeRow("Linux ARM64 root filesystem", if (snapshot.value.linuxRootfsInstalled) "INSTALLED" else "NOT INSTALLED")
         RuntimeRow("Wine (Windows compatibility)", if (snapshot.value.wineInstalled) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Box64 (x86_64 translation)", if (snapshot.value.box64Installed) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Mali graphics bridge", if (snapshot.value.graphicsBridgeInstalled) "DETECTED" else "NOT INSTALLED")
@@ -82,7 +84,7 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
                     val ready = RuntimeEnvironment.prepareWorkspace(context)
                     snapshot.value = RuntimeEnvironment.inspect(context)
                     message.value = if (ready) {
-                        "Local folders prepared successfully. No runtime binaries were downloaded."
+                        "Local Linux and runtime folders prepared successfully. No Linux distribution or executable was downloaded."
                     } else {
                         "Could not prepare every local folder. Check available storage."
                     }
@@ -90,11 +92,11 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text("PREPARE LOCAL WORKSPACE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("Create private folders for runtime, games, profiles, logs and cache.", color = Color(0xFF9A9AA3), fontSize = 11.sp)
+            Text("Create private folders for Linux rootfs, home, staging, manifests, backups, games, profiles, logs and cache.", color = Color(0xFF9A9AA3), fontSize = 11.sp)
         }
         Text(message.value, color = Color(0xFFB7B7C0), fontSize = 12.sp, lineHeight = 18.sp)
         Text(
-            "The engine is intentionally disabled until its binaries, dependencies, graphics path and process integration pass real device tests.",
+            "The Linux root filesystem is not installed yet. These folders are only its private layout; a verified ARM64 distribution, loader, libraries and process launcher are still required. The Windows engine stays disabled until real device tests pass.",
             color = Color(0xFF777781), fontSize = 11.sp, lineHeight = 17.sp
         )
     }
