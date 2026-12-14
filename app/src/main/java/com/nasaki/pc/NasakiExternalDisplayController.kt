@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.setContent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +38,7 @@ class NasakiExternalDisplayController(private val activity: Activity) {
         activity.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     private val presentations = mutableMapOf<Int, NasakiDesktopPresentation>()
     private val handler = Handler(Looper.getMainLooper())
+    private var listening = false
 
     private val listener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = refresh()
@@ -46,12 +47,18 @@ class NasakiExternalDisplayController(private val activity: Activity) {
     }
 
     fun start() {
-        displayManager.registerDisplayListener(listener, handler)
+        if (!listening) {
+            displayManager.registerDisplayListener(listener, handler)
+            listening = true
+        }
         refresh()
     }
 
     fun stop() {
-        displayManager.unregisterDisplayListener(listener)
+        if (listening) {
+            displayManager.unregisterDisplayListener(listener)
+            listening = false
+        }
         presentations.values.forEach { runCatching { it.dismiss() } }
         presentations.clear()
     }
@@ -85,7 +92,6 @@ private class NasakiDesktopPresentation(
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         val composeView = ComposeView(context).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF090A0D)) {
                     Column(
