@@ -6,7 +6,6 @@ import java.io.FileInputStream
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.LinkOption
-import java.nio.file.StandardOpenOption
 import java.util.zip.GZIPInputStream
 
 /**
