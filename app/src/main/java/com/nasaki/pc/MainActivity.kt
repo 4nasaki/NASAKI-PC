@@ -20,8 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,14 +47,22 @@ class MainActivity : ComponentActivity() {
                     onSurface = Color.White
                 )
             ) {
+                var desktopMode by remember { mutableStateOf(false) }
                 var showDiagnostics by remember { mutableStateOf(false) }
                 var showContentLibrary by remember { mutableStateOf(false) }
                 var showRuntimeCenter by remember { mutableStateOf(false) }
                 when {
+                    desktopMode -> NasakiDesktopScreen(
+                        onExitDesktop = { desktopMode = false },
+                        onDiagnostics = { showDiagnostics = true },
+                        onFiles = { showContentLibrary = true },
+                        onRuntime = { showRuntimeCenter = true }
+                    )
                     showDiagnostics -> DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
                     showContentLibrary -> ContentLibraryScreen(onBack = { showContentLibrary = false })
                     showRuntimeCenter -> RuntimeCenterScreen(onBack = { showRuntimeCenter = false })
                     else -> NasakiHomeScreen(
+                        onDesktop = { desktopMode = true },
                         onDiagnostics = { showDiagnostics = true },
                         onContentLibrary = { showContentLibrary = true },
                         onRuntimeCenter = { showRuntimeCenter = true }
@@ -67,6 +75,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun NasakiHomeScreen(
+    onDesktop: () -> Unit,
     onDiagnostics: () -> Unit,
     onContentLibrary: () -> Unit,
     onRuntimeCenter: () -> Unit
@@ -93,26 +102,34 @@ private fun NasakiHomeScreen(
             ) {
                 Text("YOUR PC LIBRARY", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
                 Spacer(Modifier.height(12.dp))
-                Text("Your games.\nOn your device.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Your games.\\nOn your device.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 Spacer(Modifier.height(10.dp))
                 Text("The local gaming environment is being built. No cloud streaming.", fontSize = 14.sp, lineHeight = 21.sp, color = Color(0xFFB7B7C0))
             }
 
-            Text("SYSTEM STATUS", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
-            StatusRow("Android interface", "READY")
+            Text("NASAKI OS", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
+            Row(
+                modifier = Modifier.fillMaxWidth().background(Color(0xFF202027), RoundedCornerShape(16.dp))
+                    .clickable(onClick = onDesktop).padding(18.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("Enter Desktop Mode", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("Turn this phone into a desktop workspace", color = Color(0xFFAAAAB5), fontSize = 12.sp)
+                }
+                Text("↗", color = Color.White, fontSize = 24.sp)
+            }
+
+            Text("SYSTEM TOOLS", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
             StatusRow("Runtime center", "OPEN", Modifier.clickable(onClick = onRuntimeCenter))
             StatusRow("Device diagnostics", "OPEN", Modifier.clickable(onClick = onDiagnostics))
             StatusRow("Maps & Mods library", "OPEN", Modifier.clickable(onClick = onContentLibrary))
             StatusRow("Wine / Box64 engine", "NOT INSTALLED")
 
             Spacer(Modifier.weight(1f))
-            Text(
-                "NASAKI PC  •  EXPERIMENTAL BUILD 0.4.0",
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                fontSize = 10.sp,
-                letterSpacing = 1.sp,
-                color = Color(0xFF686872)
-            )
+            Text("NASAKI OS • DESKTOP SHELL PREVIEW 0.6.0", modifier = Modifier.align(Alignment.CenterHorizontally),
+                fontSize = 10.sp, letterSpacing = 1.sp, color = Color(0xFF686872))
         }
     }
 }
@@ -125,12 +142,7 @@ private fun StatusRow(label: String, status: String, modifier: Modifier = Modifi
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(label, fontSize = 13.sp, color = Color(0xFFD5D5DC))
-        Text(
-            status,
-            fontSize = 10.sp,
-            letterSpacing = 1.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (status == "READY" || status == "OPEN") Color(0xFFB9E5C8) else Color(0xFF9999A3)
-        )
+        Text(status, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold,
+            color = if (status == "READY" || status == "OPEN") Color(0xFFB9E5C8) else Color(0xFF9999A3))
     }
 }
