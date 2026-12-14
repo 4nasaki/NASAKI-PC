@@ -92,7 +92,7 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
             RuntimeRow("Metadata", if (AlpineRootfsManifest.metadataIsValid()) "CHECKED" else "INVALID")
             RuntimeRow("Authenticated SHA-256", if (AlpineRootfsManifest.artifactTrustIsValid()) "VERIFIED" else "NOT VERIFIED")
             RuntimeRow("Install gate", if (AlpineRootfsManifest.isInstallable()) "OPEN" else "LOCKED")
-            Text("The archive digest was authenticated in CI using Alpine's pinned GPG signing key. The Android installer and activation/rollback flow are not integrated yet, so installation remains disabled.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+            Text("The archive digest and TAR layout were authenticated and audited in CI. Installer code is present, but its install control stays disabled until the Android build tests and POCO X8 Pro installation/rollback tests pass. PRoot is still required to start Linux.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
         }
 
         Column(
