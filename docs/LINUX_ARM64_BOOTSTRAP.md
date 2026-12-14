@@ -48,7 +48,7 @@ The app creates these directories and reports whether they exist. The Alpine ins
 
 ## Current implementation boundary
 
-`RuntimeEnvironment` prepares and inspects the private directory layout. `AlpineRootfsInstaller` now contains the download, pinned SHA-256 verification, staging extraction, Alpine/ELF validation, ready-marker creation, and backup/rollback sequence. It is deliberately not exposed as an install button yet: `AlpineRootfsManifest.INSTALLER_READY` remains false until the complete build/test pass and on-device validation. The Linux process engine remains disabled until the runtime payload is installed and the smoke test succeeds on the phone.
+`RuntimeEnvironment` prepares and inspects the private directory layout. `AlpineRootfsInstaller` downloads the authenticated archive, verifies its SHA-256, extracts into isolated staging, validates Alpine and ARM64 ELF files, then activates the rootfs with rollback protection. Runtime Center exposes a user-initiated install control. `ProotRuntimeInstaller` similarly installs the audited PRoot executable and libraries from APK assets, verifies each pinned SHA-256, and keeps the special loader in Android's read-only native library directory. The Linux process engine remains disabled until both installs complete and the on-device smoke test succeeds.
 
 
 ## PRoot source and binary audit
@@ -116,15 +116,14 @@ downloads the exact versioned archive, checks the signing-key fingerprint,
 verifies the detached GPG signature, audits the TAR layout and required ARM64
 executables, and emits the authenticated SHA-256 as an artifact.
 
-Remaining gates before exposing installation:
+Remaining gates before enabling the Linux terminal:
 
-1. Complete CI tests for the Android installer and TAR/symlink handling.
-2. Test the actual install on the POCO X8 Pro, including interrupted download,
-   insufficient storage, activation failure, and rollback.
-3. Build and audit the pinned PRoot ARM64 packages and integrate their native
-   dependencies into the APK.
-4. Run `/usr/bin/uname -m` through PRoot on the actual phone; only then enable
-   the Linux process engine and terminal session.
+1. Complete the latest Android CI suite and ensure the PRoot payload is bundled
+   in the APK produced by the workflow-run packaging step.
+2. Test Alpine and PRoot installation on the POCO X8 Pro, including interrupted
+   downloads, insufficient storage, activation failure, and rollback.
+3. Run `/usr/bin/uname -m` through PRoot on the actual phone and confirm the
+   output is `aarch64`; only then enable the terminal session.
 
 Alpine under PRoot is a Linux userspace sharing Android's kernel; it is not a VM
 and does not boot a separate Linux kernel.
@@ -132,21 +131,19 @@ and does not boot a separate Linux kernel.
 
 ## PRoot ARM64 package build workflow
 
-A manual GitHub Actions workflow, `.github/workflows/build-proot-arm64.yml`,
-now builds `libandroid-shmem`, `libtalloc`, and `proot` for Termux
+The push/manual GitHub Actions workflow, `.github/workflows/build-proot-arm64.yml`,
+builds `libandroid-shmem`, `libtalloc`, and `proot` for Termux
 `aarch64` using the upstream Termux package build system. The Termux recipe
 repository is checked out at commit
-`d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa`, and the package build system
-performs source checksum validation according to its recipes.
+`d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa`; the builder image is pinned by
+immutable digest. The workflow uploads the original Debian packages for audit
+and a second NASAKI-ready payload containing the PRoot executable, shared
+libraries, separate loader, license texts, provenance, and SHA-256 sums.
 
-The workflow is manual-only and uploads the resulting Debian packages plus
-SHA-256 sums and provenance for review. It does not put the packages into the
-APK, install them on a phone, or enable the Linux runtime. The builder image
-currently uses the upstream `latest` tag, so this is source-pinned but not yet
-fully toolchain-reproducible; pin the container image digest before treating
-the build as a release-grade reproducible build.
-
-After a successful run, review package contents, dependency metadata, licenses,
-ELF architecture, dynamic dependencies, and runtime loader paths. Do not
-automatically trust or install uploaded artifacts merely because CI produced
-them.
+After a successful PRoot build, `.github/workflows/android-build.yml` downloads
+that exact run's payload, verifies all checksums, packages the loader under
+`jniLibs/arm64-v8a`, and builds an APK containing the runtime assets. The app
+copies the executable and libraries into its private workspace and sets
+`LD_LIBRARY_PATH` and `PROOT_LOADER` at launch so Termux-specific paths are
+not required. This APK packaging path is CI-validated; the first install and
+execution still need to be tested on the actual POCO X8 Pro.
