@@ -1,5 +1,7 @@
 package com.nasaki.pc
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +37,8 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
     val engineStatus = remember { RuntimeEngineProvider.current().inspect(context) }
     val linuxStatus = remember { LinuxRuntimeEngine.inspect(context) }
     val message = remember { mutableStateOf("Runtime components have not been installed.") }
+    val testing = remember { mutableStateOf(false) }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     Column(
         modifier = Modifier.fillMaxSize().background(RuntimeBackground)
@@ -76,6 +80,40 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
         RuntimeRow("PRoot userspace launcher", if (linuxStatus.prootExecutable.isFile && linuxStatus.prootExecutable.canExecute()) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Linux process engine", if (linuxStatus.available) "READY FOR DEVICE TEST" else "NOT READY")
         Text(linuxStatus.detail, color = Color(0xFF777781), fontSize = 11.sp, lineHeight = 17.sp)
+
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(RuntimeSurface, RoundedCornerShape(14.dp))
+                .clickable(enabled = !testing.value && linuxStatus.available) {
+                    testing.value = true
+                    message.value = "Running ARM64 Linux smoke test…"
+                    Thread {
+                        val result = LinuxRuntimeEngine.runArchitectureSmokeTest(context.applicationContext)
+                        mainHandler.post {
+                            message.value = buildString {
+                                append(result.detail)
+                                if (result.stdout.isNotBlank()) append("\\nOutput: ").append(result.stdout.trim())
+                                if (result.stderr.isNotBlank()) append("\\nDetails: ").append(result.stderr.trim())
+                                result.exitCode?.let { append("\\nExit code: ").append(it) }
+                            }
+                            testing.value = false
+                        }
+                    }.start()
+                }
+                .padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                if (testing.value) "RUNNING LINUX TEST…" else "RUN LINUX ARM64 SMOKE TEST",
+                color = if (linuxStatus.available) Color.White else Color(0xFF777781),
+                fontSize = 13.sp, fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Runs uname -m inside the installed Linux root filesystem. The test stays disabled until both PRoot and a validated rootfs exist.",
+                color = Color(0xFF9A9AA3), fontSize = 11.sp
+            )
+        }
+
         RuntimeRow("Wine (Windows compatibility)", if (snapshot.value.wineInstalled) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Box64 (x86_64 translation)", if (snapshot.value.box64Installed) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Mali graphics bridge", if (snapshot.value.graphicsBridgeInstalled) "DETECTED" else "NOT INSTALLED")
