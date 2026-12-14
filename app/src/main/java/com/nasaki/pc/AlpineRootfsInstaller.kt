@@ -54,6 +54,8 @@ object AlpineRootfsInstaller {
             return Result(false, "A runtime path is outside the private workspace or is a symbolic link.")
         }
 
+        var previousRootMoved = false
+        var newRootActivated = false
         return try {
             if (!staging.exists() && !staging.mkdirs()) {
                 return Result(false, "Could not create the Linux staging directory.")
@@ -109,7 +111,14 @@ object AlpineRootfsInstaller {
 
             onProgress("Activating Linux rootfs with rollback protection…")
             val hadPreviousRoot = rootfs.exists()
-            val previousRootWasVerified = File(rootfs, ".nasaki-rootfs-ready").isFile
+            val previousMarker = File(rootfs, ".nasaki-rootfs-ready")
+            val previousRootWasVerified = previousMarker.isFile && runCatching {
+                val markerText = previousMarker.readText()
+                markerText.contains("distribution=alpine") &&
+                    markerText.contains("version=") &&
+                    markerText.contains("architecture=aarch64") &&
+                    markerText.contains("sha256=")
+            }.getOrDefault(false)
 
             if (hadPreviousRoot && previousRootWasVerified) {
                 if (backupRoot.exists() && !backupRoot.deleteRecursively()) {
@@ -120,6 +129,7 @@ object AlpineRootfsInstaller {
                     stagedRoot.deleteRecursively()
                     return Result(false, "Could not preserve the current verified Linux rootfs.")
                 }
+                previousRootMoved = true
             } else if (hadPreviousRoot) {
                 if (rootfs.list()?.isNotEmpty() == true) {
                     stagedRoot.deleteRecursively()
@@ -132,15 +142,19 @@ object AlpineRootfsInstaller {
             }
 
             if (!stagedRoot.renameTo(rootfs)) {
-                if (previousRootWasVerified) backupRoot.renameTo(rootfs) else rootfs.mkdirs()
+                if (previousRootMoved && backupRoot.renameTo(rootfs)) previousRootMoved = false
+                else if (!previousRootWasVerified) rootfs.mkdirs()
                 stagedRoot.deleteRecursively()
                 return Result(false, "Could not activate the new rootfs; the previous version was restored when available.")
             }
 
+            newRootActivated = true
             val activeMarker = File(rootfs, ".nasaki-rootfs-ready")
             if (!activeMarker.isFile || !activeMarker.readText().contains(AlpineRootfsManifest.PINNED_SHA256)) {
                 rootfs.deleteRecursively()
-                if (previousRootWasVerified) backupRoot.renameTo(rootfs) else rootfs.mkdirs()
+                newRootActivated = false
+                if (previousRootMoved && backupRoot.renameTo(rootfs)) previousRootMoved = false
+                else if (!previousRootWasVerified) rootfs.mkdirs()
                 return Result(false, "Post-activation verification failed; rollback was attempted.")
             }
 
@@ -149,6 +163,11 @@ object AlpineRootfsInstaller {
             onProgress("Alpine Linux rootfs installed and verified.")
             Result(true, "Alpine Linux ${AlpineRootfsManifest.VERSION} ARM64 rootfs installed. PRoot is still required to start Linux.", rootfs)
         } catch (error: Exception) {
+            if (newRootActivated && rootfs.exists()) rootfs.deleteRecursively()
+            if (previousRootMoved && backupRoot.exists() && !rootfs.exists()) {
+                backupRoot.renameTo(rootfs)
+            }
+            stagedRoot.deleteRecursively()
             partial.delete()
             Result(false, error.message ?: error.javaClass.simpleName)
         }
