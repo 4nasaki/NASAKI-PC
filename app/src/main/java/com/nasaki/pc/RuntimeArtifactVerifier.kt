@@ -62,7 +62,9 @@ object RuntimeArtifactVerifier {
         if (entryName.isBlank() || entryName.startsWith("/") || entryName.startsWith("\\")) return null
         if (entryName.contains('\\')) return null
 
-        val normalized = entryName.removeSuffix("/")
+        var normalized = entryName.removeSuffix("/")
+        // TAR archives commonly prefix every path with "./"; remove only leading occurrences.
+        while (normalized.startsWith("./")) normalized = normalized.removePrefix("./")
         if (normalized.isBlank()) return null
         val segments = normalized.split('/')
         if (segments.any { it.isEmpty() || it == "." || it == ".." }) return null
