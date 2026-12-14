@@ -39,16 +39,20 @@ object LinuxRuntimeEngine {
         val prootMarker = File(runtimeRoot, PROOT_MARKER)
         val loader = File(context.applicationInfo.nativeLibraryDir, "libproot-loader.so")
 
+        val shmem = File(libDir, "libandroid-shmem.so")
+        val talloc = File(libDir, "libtalloc.so.2")
         val prootReady = proot.isFile && proot.canExecute() &&
-            File(libDir, "libandroid-shmem.so").isFile &&
-            File(libDir, "libtalloc.so.2").isFile &&
+            RuntimeArtifactVerifier.verifySha256(proot, ProotRuntimeManifest.PROOT_SHA256, 2L * 1024L * 1024L).valid &&
+            shmem.isFile && RuntimeArtifactVerifier.verifySha256(shmem, ProotRuntimeManifest.SHMEM_SHA256, 1024L * 1024L).valid &&
+            talloc.isFile && RuntimeArtifactVerifier.verifySha256(talloc, ProotRuntimeManifest.TALLOC_SHA256, 1024L * 1024L).valid &&
             prootMarker.isFile && runCatching {
                 val markerText = prootMarker.readText()
                 markerText.contains("version=${ProotRuntimeManifest.VERSION}") &&
                     markerText.contains(ProotRuntimeManifest.PROOT_SHA256) &&
                     markerText.contains(ProotRuntimeManifest.LOADER_SHA256)
             }.getOrDefault(false) &&
-            loader.isFile && loader.canExecute()
+            loader.isFile && loader.canExecute() &&
+            RuntimeArtifactVerifier.verifySha256(loader, ProotRuntimeManifest.LOADER_SHA256, 256L * 1024L).valid
         val rootfsReady = rootfs.isDirectory && rootfsMarker.isFile
 
         val detail = when {
