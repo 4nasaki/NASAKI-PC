@@ -78,12 +78,13 @@ object RuntimeArtifactVerifier {
     }
 
     /** Reject symlink targets that could escape the staging directory. */
-    fun isSafeSymlinkTarget(entryPath: String, linkTarget: String): Boolean {
+    fun isSafeSymlinkTarget(stagingRoot: File, entryPath: String, linkTarget: String): Boolean {
         if (entryPath.isBlank() || linkTarget.isBlank()) return false
         if (linkTarget.startsWith("/") || linkTarget.startsWith("\\")) return false
         if (linkTarget.contains('\\')) return false
+        if (linkTarget.split('/').any { it.isEmpty() || it == "." }) return false
         return try {
-            val root = File("/safe-root").canonicalFile
+            val root = stagingRoot.canonicalFile
             val safeEntry = resolveSafeEntry(root, entryPath) ?: return false
             val parent = safeEntry.parentFile ?: return false
             val resolved = File(parent, linkTarget).canonicalFile
