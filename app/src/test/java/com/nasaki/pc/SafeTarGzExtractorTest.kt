@@ -13,6 +13,7 @@ class SafeTarGzExtractorTest {
     @Test
     fun extractsRegularFilesAndDirectoriesIntoFreshStaging() {
         val archive = createTarGz(listOf(
+            Entry("./", '5'),
             Entry("etc/", '5'),
             Entry("etc/os-release", '0', "NAME=Alpine\n".toByteArray()),
             Entry("usr/bin/nasaki-test", '0', byteArrayOf(1, 2, 3), mode = 493)
