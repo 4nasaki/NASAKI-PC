@@ -86,6 +86,19 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
                 .background(RuntimeSurface, RoundedCornerShape(11.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
+            Text("ALPINE ARM64 ROOTFS CANDIDATE", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            RuntimeRow("Distribution", AlpineRootfsManifest.DISTRIBUTION)
+            RuntimeRow("Version / architecture", "${AlpineRootfsManifest.VERSION} / ${AlpineRootfsManifest.ARCHITECTURE}")
+            RuntimeRow("Metadata", if (AlpineRootfsManifest.metadataIsValid()) "CHECKED" else "INVALID")
+            RuntimeRow("Install gate", if (AlpineRootfsManifest.isInstallable()) "VERIFIED" else "LOCKED")
+            Text("Official archive: ${AlpineRootfsManifest.ARCHIVE_NAME} (about 4 MB). The official SHA-256 and signing key still need independent verification; installation remains disabled.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(RuntimeSurface, RoundedCornerShape(11.dp)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
             Text("PINNED LINUX LAUNCHER SOURCE", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             RuntimeRow("PRoot source version", LinuxRuntimeManifest.PROOT_VERSION)
             RuntimeRow("Source metadata", if (LinuxRuntimeManifest.isValid()) "CHECKED" else "INVALID")
