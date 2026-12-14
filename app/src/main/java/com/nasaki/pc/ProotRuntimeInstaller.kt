@@ -5,7 +5,6 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.nio.file.Files
-import java.security.MessageDigest
 
 /**
  * Installs the audited PRoot executable and its Android shared libraries from
@@ -219,14 +218,19 @@ object ProotRuntimeInstaller {
         }
     }
 
-    private fun isSafeChild(root: File, child: File): Boolean = try {
-        if (Files.isSymbolicLink(child.toPath())) return false
-        val canonicalRoot = root.canonicalFile
-        val canonicalChild = child.canonicalFile
-        val prefix = canonicalRoot.path.trimEnd(File.separatorChar) + File.separator
-        canonicalChild.path.startsWith(prefix)
-    } catch (_: Exception) {
-        false
+    private fun isSafeChild(root: File, child: File): Boolean {
+        return try {
+            if (Files.isSymbolicLink(child.toPath())) {
+                false
+            } else {
+                val canonicalRoot = root.canonicalFile
+                val canonicalChild = child.canonicalFile
+                val prefix = canonicalRoot.path.trimEnd(File.separatorChar) + File.separator
+                canonicalChild.path.startsWith(prefix)
+            }
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private const val ASSET_PROOT = "nasaki-runtime/proot/bin/proot"
