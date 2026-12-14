@@ -83,6 +83,19 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
 
         Column(
             modifier = Modifier.fillMaxWidth()
+                .background(RuntimeSurface, RoundedCornerShape(11.dp)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text("PINNED LINUX LAUNCHER SOURCE", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            RuntimeRow("PRoot source version", LinuxRuntimeManifest.PROOT_VERSION)
+            RuntimeRow("Source metadata", if (LinuxRuntimeManifest.isValid()) "CHECKED" else "INVALID")
+            Text("License: ${LinuxRuntimeManifest.LICENSE}", color = Color(0xFFB7B7C0), fontSize = 10.sp)
+            Text("Dependencies: ${LinuxRuntimeManifest.REQUIRED_DEPENDENCIES}", color = Color(0xFF9A9AA3), fontSize = 10.sp)
+            Text("Source checksum is pinned in the project. This is not an installed binary; PRoot and its dependencies still need an Android arm64 build.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth()
                 .background(RuntimeSurface, RoundedCornerShape(14.dp))
                 .clickable(enabled = !testing.value && linuxStatus.available) {
                     testing.value = true
