@@ -32,6 +32,7 @@ private val RuntimeSurface = Color(0xFF16161D)
 fun RuntimeCenterScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val snapshot = remember { mutableStateOf(RuntimeEnvironment.inspect(context)) }
+    val engineStatus = remember { RuntimeEngineProvider.current().inspect(context) }
     val message = remember { mutableStateOf("Runtime components have not been installed.") }
 
     Column(
@@ -60,6 +61,8 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
         RuntimeRow("Wine (Windows compatibility)", if (snapshot.value.wineInstalled) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Box64 (x86_64 translation)", if (snapshot.value.box64Installed) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Mali graphics bridge", if (snapshot.value.graphicsBridgeInstalled) "DETECTED" else "NOT INSTALLED")
+        RuntimeRow("Launch engine", if (engineStatus.available) "AVAILABLE" else "UNAVAILABLE")
+        Text(engineStatus.detail, color = Color(0xFF777781), fontSize = 11.sp, lineHeight = 17.sp)
 
         Column(
             modifier = Modifier.fillMaxWidth().background(RuntimeSurface, RoundedCornerShape(14.dp))
@@ -79,7 +82,7 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
         }
         Text(message.value, color = Color(0xFFB7B7C0), fontSize = 12.sp, lineHeight = 18.sp)
         Text(
-            "A component is marked installed only when its expected local file exists. A detected file alone does not prove that the component can launch games.",
+            "The engine is intentionally disabled until its binaries, dependencies, graphics path and process integration pass real device tests.",
             color = Color(0xFF777781), fontSize = 11.sp, lineHeight = 17.sp
         )
     }
