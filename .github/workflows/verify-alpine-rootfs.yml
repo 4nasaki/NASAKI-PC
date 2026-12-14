@@ -18,13 +18,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gnupg ca-certificates curl git
 
-      - name: Fetch pinned Alpine signing key source
+      - name: Fetch pinned Alpine signing key from the official source repository
         run: |
-          git init alpine-netboot
-          git -C alpine-netboot remote add origin https://git-old.alpinelinux.org/alpine-netboot
-          git -C alpine-netboot fetch --depth 1 origin 2682f6a7441fe2b549f19d5453e9f8c785305bc2
-          git -C alpine-netboot checkout --detach FETCH_HEAD
-          git -C alpine-netboot show HEAD:ncopa.asc > ncopa.asc
+          curl --fail --location --retry 3 \
+            --output ncopa.asc \
+            https://raw.githubusercontent.com/alpinelinux/alpine-netboot/2682f6a7441fe2b549f19d5453e9f8c785305bc2/ncopa.asc
 
       - name: Verify signing-key fingerprint against Alpine's published fingerprint
         shell: bash
