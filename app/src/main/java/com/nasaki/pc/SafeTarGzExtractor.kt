@@ -6,6 +6,7 @@ import java.io.FileInputStream
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.LinkOption
+import java.nio.file.attribute.PosixFilePermission
 import java.util.zip.GZIPInputStream
 
 /**
@@ -193,12 +194,18 @@ object SafeTarGzExtractor {
     }
 
     private fun applyMode(file: File, mode: Int) {
-        // Ignore setuid/setgid/sticky bits; retain ordinary owner/group/other access bits.
-        if (!file.setReadable(mode and 0x124 != 0, false) ||
-            !file.setWritable(mode and 0x92 != 0, false) ||
-            !file.setExecutable(mode and 0x49 != 0, false)) {
-            throw UnsafeArchive("Could not apply safe file permissions.")
-        }
+        // Preserve the TAR's ordinary POSIX permission bits; ignore setuid/setgid/sticky.
+        val permissions = mutableSetOf<PosixFilePermission>()
+        if (mode and 0x100 != 0) permissions += PosixFilePermission.OWNER_READ
+        if (mode and 0x80 != 0) permissions += PosixFilePermission.OWNER_WRITE
+        if (mode and 0x40 != 0) permissions += PosixFilePermission.OWNER_EXECUTE
+        if (mode and 0x20 != 0) permissions += PosixFilePermission.GROUP_READ
+        if (mode and 0x10 != 0) permissions += PosixFilePermission.GROUP_WRITE
+        if (mode and 0x08 != 0) permissions += PosixFilePermission.GROUP_EXECUTE
+        if (mode and 0x04 != 0) permissions += PosixFilePermission.OTHERS_READ
+        if (mode and 0x02 != 0) permissions += PosixFilePermission.OTHERS_WRITE
+        if (mode and 0x01 != 0) permissions += PosixFilePermission.OTHERS_EXECUTE
+        Files.setPosixFilePermissions(file.toPath(), permissions)
     }
 
     private fun ensureParentsAreSafe(root: File, parent: File?) {
