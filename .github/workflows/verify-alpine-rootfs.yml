@@ -181,6 +181,7 @@ jobs:
               report.write("### Alpine TAR compatibility audit\n\n" + summary + "\n")
           PY
           python3 - <<'PY'
+          import os
           import posixpath
           import tarfile
 
