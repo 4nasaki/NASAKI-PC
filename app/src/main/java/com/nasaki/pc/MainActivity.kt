@@ -54,9 +54,9 @@ class MainActivity : ComponentActivity() {
                 when {
                     desktopMode -> NasakiDesktopScreen(
                         onExitDesktop = { desktopMode = false },
-                        onDiagnostics = { showDiagnostics = true },
-                        onFiles = { showContentLibrary = true },
-                        onRuntime = { showRuntimeCenter = true }
+                        onDiagnostics = { desktopMode = false; showDiagnostics = true },
+                        onFiles = { desktopMode = false; showContentLibrary = true },
+                        onRuntime = { desktopMode = false; showRuntimeCenter = true }
                     )
                     showDiagnostics -> DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
                     showContentLibrary -> ContentLibraryScreen(onBack = { showContentLibrary = false })
