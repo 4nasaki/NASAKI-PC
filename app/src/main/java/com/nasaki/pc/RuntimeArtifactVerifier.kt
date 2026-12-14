@@ -112,4 +112,4 @@ object RuntimeArtifactVerifier {
     /** Reject symlink targets that could escape the staging directory. */
     fun isSafeSymlinkTarget(stagingRoot: File, entryPath: String, linkTarget: String): Boolean =
         resolveSafeSymlinkTarget(stagingRoot, entryPath, linkTarget) != null
-}}
+}
