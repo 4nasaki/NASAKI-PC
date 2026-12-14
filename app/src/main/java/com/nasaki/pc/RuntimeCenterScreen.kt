@@ -35,10 +35,13 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val snapshot = remember { mutableStateOf(RuntimeEnvironment.inspect(context)) }
     val engineStatus = remember { RuntimeEngineProvider.current().inspect(context) }
-    val linuxStatus = remember { LinuxRuntimeEngine.inspect(context) }
+    val runtimeRefresh = remember { mutableStateOf(0) }
+    val linuxStatus = remember(runtimeRefresh.value) { LinuxRuntimeEngine.inspect(context) }
+    val prootPayloadAvailable = remember { mutableStateOf(ProotRuntimeInstaller.payloadAvailable(context)) }
     val message = remember { mutableStateOf("Runtime components have not been installed.") }
     val testing = remember { mutableStateOf(false) }
     val installingAlpine = remember { mutableStateOf(false) }
+    val installingProot = remember { mutableStateOf(false) }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     Column(
@@ -129,15 +132,51 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
 
         Column(
             modifier = Modifier.fillMaxWidth()
+                .background(RuntimeSurface, RoundedCornerShape(14.dp))
+                .clickable(enabled = prootPayloadAvailable.value && !installingProot.value) {
+                    installingProot.value = true
+                    message.value = "Installing verified PRoot ARM64 runtime…"
+                    Thread {
+                        val result = ProotRuntimeInstaller.install(context.applicationContext)
+                        mainHandler.post {
+                            message.value = result.detail
+                            installingProot.value = false
+                            prootPayloadAvailable.value = ProotRuntimeInstaller.payloadAvailable(context)
+                            snapshot.value = RuntimeEnvironment.inspect(context)
+                            runtimeRefresh.value += 1
+                        }
+                    }.start()
+                }
+                .padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                if (installingProot.value) "INSTALLING PROOT…" else "INSTALL PROOT ARM64 RUNTIME",
+                color = if (prootPayloadAvailable.value) Color.White else Color(0xFF777781),
+                fontSize = 13.sp, fontWeight = FontWeight.Bold
+            )
+            Text(
+                if (prootPayloadAvailable.value) {
+                    "The audited PRoot 5.1.107.105 executable, shared libraries and Android loader are bundled in this APK. Install them into NASAKI's private runtime folder."
+                } else {
+                    "This APK does not include the verified PRoot runtime payload yet. It will appear in the APK built after the PRoot package workflow succeeds."
+                },
+                color = Color(0xFF9A9AA3), fontSize = 11.sp, lineHeight = 16.sp
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth()
                 .background(RuntimeSurface, RoundedCornerShape(11.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Text("PINNED LINUX LAUNCHER SOURCE", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             RuntimeRow("PRoot source version", LinuxRuntimeManifest.PROOT_VERSION)
-            RuntimeRow("Source metadata", if (LinuxRuntimeManifest.isValid()) "CHECKED" else "INVALID")
-            Text("License: ${LinuxRuntimeManifest.LICENSE}", color = Color(0xFFB7B7C0), fontSize = 10.sp)
+            RuntimeRow("Binary metadata", if (ProotRuntimeManifest.isValid()) "PINNED" else "INVALID")
+            RuntimeRow("Payload in this APK", if (prootPayloadAvailable.value) "BUNDLED" else "NOT BUNDLED")
+            Text("License: ${LinuxRuntimeManifest.LICENSE}; libtalloc: GPL-3.0", color = Color(0xFFB7B7C0), fontSize = 10.sp)
             Text("Dependencies: ${LinuxRuntimeManifest.REQUIRED_DEPENDENCIES}", color = Color(0xFF9A9AA3), fontSize = 10.sp)
-            Text("Source checksum is pinned in the project. This is not an installed binary; PRoot and its dependencies still need an Android arm64 build.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+            Text("PRoot uses a separately packaged loader through PROOT_LOADER and private shared libraries through LD_LIBRARY_PATH. Device execution still needs validation.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
         }
 
         Column(
