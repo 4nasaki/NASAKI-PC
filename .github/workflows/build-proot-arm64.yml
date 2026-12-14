@@ -94,7 +94,7 @@ jobs:
           NASAKI PRoot ARM64 runtime payload
           Architecture: aarch64 / arm64-v8a
           PRoot: 5.1.107.105 (GPL-2.0)
-          libandroid-shmem: 0.7
+          libandroid-shmem: 0.7 (BSD-3-Clause)
           libtalloc: 2.5.0 (GPL-3.0)
           Source recipe commit: d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa
           Builder image: ghcr.io/termux/package-builder@sha256:670ab362bcc1d35872370544e2df3d413fb227c9ac15bbb28caa88eb65938dd8
