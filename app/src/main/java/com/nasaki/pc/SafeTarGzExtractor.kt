@@ -108,11 +108,7 @@ object SafeTarGzExtractor {
                     }
 
                     val padding = (BLOCK_SIZE - (size % BLOCK_SIZE)).rem(BLOCK_SIZE)
-                    if (size > 0L && type != '\u0000' && type != '0') {
-                        skipFully(input, size)
-                    } else if (size > 0L && type == '\u0000' || size > 0L && type == '0') {
-                        // Regular file payload was consumed while writing.
-                    }
+                    // Regular file payload was consumed while writing; other accepted entries have no payload.
                     if (padding > 0L) skipFully(input, padding)
                 }
             }
@@ -197,21 +193,6 @@ object SafeTarGzExtractor {
                 }
             }
             current = current.parentFile
-        }
-    }
-
-    private fun skipFully(input: InputStream, count: Long) {
-        var remaining = count
-        val buffer = ByteArray(8192)
-        while (remaining > 0L) {
-            val skipped = input.skip(remaining)
-            if (skipped > 0L) {
-                remaining -= skipped
-            } else {
-                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                if (read < 0) throw UnsafeArchive("Truncated TAR payload.")
-                remaining -= read.toLong()
-            }
         }
     }
 
