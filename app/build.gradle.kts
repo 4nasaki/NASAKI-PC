@@ -34,6 +34,12 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/libproot-loader.so"
+        }
+    }
+
     buildFeatures {
         compose = true
     }
