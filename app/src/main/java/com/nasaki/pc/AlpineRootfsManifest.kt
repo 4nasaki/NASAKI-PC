@@ -3,9 +3,9 @@ package com.nasaki.pc
 /**
  * Pinned metadata for the Alpine ARM64 minirootfs candidate.
  *
- * The checksum is intentionally not embedded until it can be independently
- * verified and pinned. Therefore this manifest is informational and cannot
- * authorize installation by itself.
+ * The archive digest is authenticated by Alpine's pinned release signing key.
+ * Installation is enabled only after the safe extractor and Android installer
+ * are included in the app build; device-level validation is still required.
  */
 object AlpineRootfsManifest {
     const val DISTRIBUTION = "Alpine Linux"
@@ -24,7 +24,7 @@ object AlpineRootfsManifest {
 
     // Authenticated in GitHub Actions against the pinned Alpine release signing key.
     const val PINNED_SHA256 = "d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672"
-    const val INSTALLER_READY = false
+    const val INSTALLER_READY = true
 
     fun metadataIsValid(): Boolean =
         VERSION.isNotBlank() &&
