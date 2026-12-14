@@ -1,6 +1,7 @@
 package com.nasaki.pc
 
 import android.app.ActivityManager
+import android.hardware.display.DisplayManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -45,6 +46,12 @@ fun DeviceDiagnosticsScreen(onBack: () -> Unit) {
         .firstOrNull { it.name == "android.hardware.opengles.aep" }?.version ?: 0
     val hasVulkan = context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
     val nativeVulkanReport = remember { GraphicsProbe.inspect() }
+    val presentationDisplays = remember(context) {
+        val manager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        manager.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).map { display ->
+            "${display.name} • ${display.mode.physicalWidth}×${display.mode.physicalHeight}"
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -68,6 +75,14 @@ fun DeviceDiagnosticsScreen(onBack: () -> Unit) {
         DiagnosticRow("Available CPU cores", Runtime.getRuntime().availableProcessors().toString())
         DiagnosticRow("Total RAM", String.format("%.2f GB", totalRamGb))
         DiagnosticRow("Available RAM", String.format("%.2f GB", availableRamGb))
+        Spacer(Modifier.height(8.dp))
+        Text("EXTERNAL DISPLAY ROUTES", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
+        DiagnosticRow("Presentation displays", presentationDisplays.size.toString())
+        presentationDisplays.forEachIndexed { index, display -> DiagnosticRow("Display ${index + 1}", display) }
+        if (presentationDisplays.isEmpty()) {
+            DiagnosticRow("Current state", "NO SECONDARY DISPLAY EXPOSED")
+        }
+        Text("This lists secondary displays currently exposed to Android. A Chromecast screen-mirroring route may mirror the phone without exposing an app-specific presentation display.", color = Color(0xFF9999A3), fontSize = 12.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(8.dp))
         Text("ANDROID GRAPHICS FLAGS", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
         DiagnosticRow("Vulkan hardware feature", if (hasVulkan) "AVAILABLE" else "NOT REPORTED")
