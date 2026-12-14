@@ -12,13 +12,17 @@ object AlpineRootfsManifest {
     const val VERSION = "3.25.0"
     const val ARCHITECTURE = "aarch64"
     const val ARCHIVE_NAME = "alpine-minirootfs-3.25.0-aarch64.tar.gz"
-    const val BASE_URL = "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/"
+    const val BASE_URL = "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/"
     const val ARCHIVE_URL = BASE_URL + ARCHIVE_NAME
     const val SHA256_URL = ARCHIVE_URL + ".sha256"
     const val SIGNATURE_URL = ARCHIVE_URL + ".asc"
     const val MAX_ARCHIVE_BYTES = 32L * 1024L * 1024L
 
-    // Empty until the official digest and signing key are independently pinned.
+    // Published by Alpine's official downloads page; the verification workflow checks this exact fingerprint.
+    const val SIGNING_KEY_FINGERPRINT = "0482D84022F52DF1C4E7CD43293ACD0907D9495A"
+    const val SIGNING_KEY_SOURCE_COMMIT = "2682f6a7441fe2b549f19d5453e9f8c785305bc2"
+
+    // Empty until the official archive is authenticated by the pinned key and its digest is recorded.
     const val PINNED_SHA256 = ""
 
     fun metadataIsValid(): Boolean =
@@ -27,6 +31,8 @@ object AlpineRootfsManifest {
             ARCHIVE_URL.startsWith("https://") &&
             SHA256_URL == ARCHIVE_URL + ".sha256" &&
             SIGNATURE_URL == ARCHIVE_URL + ".asc" &&
+            SIGNING_KEY_FINGERPRINT.length == 40 &&
+            SIGNING_KEY_FINGERPRINT.all { it in "0123456789ABCDEF" } &&
             MAX_ARCHIVE_BYTES >= 4L * 1024L * 1024L &&
             MAX_ARCHIVE_BYTES <= 64L * 1024L * 1024L
 
