@@ -62,13 +62,13 @@ class RuntimeArtifactVerifierTest {
         }
     }
     @Test
-    fun alpineRootfsDigestIsAuthenticatedButInstallerRemainsLocked() {
+    fun alpineRootfsDigestIsAuthenticatedAndInstallerIsAvailable() {
         assertTrue(AlpineRootfsManifest.metadataIsValid())
         assertTrue(AlpineRootfsManifest.artifactTrustIsValid())
         assertEquals("3.25.0", AlpineRootfsManifest.VERSION)
         assertEquals("aarch64", AlpineRootfsManifest.ARCHITECTURE)
         assertEquals("d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672", AlpineRootfsManifest.PINNED_SHA256)
-        assertFalse(AlpineRootfsManifest.isInstallable())
+        assertTrue(AlpineRootfsManifest.isInstallable())
     }
 
 }
