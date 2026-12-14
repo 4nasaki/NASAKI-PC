@@ -32,8 +32,8 @@ object RuntimeComponentCatalog {
             "Linux userspace + PRoot",
             "Runtime filesystem and process environment",
             "https://proot-me.github.io/",
-            "RESEARCH REQUIRED",
-            "Root filesystem, loader, libraries and process setup must match."
+            "ARM64 BUILD VERIFIED / DEVICE TEST PENDING",
+            "Alpine rootfs and PRoot packages are built and hash-pinned. The APK payload and actual POCO X8 Pro execution still need validation."
         ),
         RuntimeComponent(
             "Graphics translation",
