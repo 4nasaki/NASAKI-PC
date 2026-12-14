@@ -49,6 +49,7 @@ object SafeTarGzExtractor {
             val root = stagingRoot.canonicalFile
             var entries = 0
             var expanded = 0L
+            val directoryModes = mutableListOf<Pair<File, Int>>()
             BufferedInputStream(GZIPInputStream(FileInputStream(archive))).use { input ->
                 val header = ByteArray(BLOCK_SIZE)
                 while (readBlock(input, header)) {
@@ -92,7 +93,7 @@ object SafeTarGzExtractor {
                             if (Files.exists(target.toPath(), LinkOption.NOFOLLOW_LINKS) &&
                                 !target.isDirectory) throw UnsafeArchive("Directory conflicts with an existing path.")
                             if (!target.exists() && !target.mkdirs()) throw UnsafeArchive("Could not create directory.")
-                            applyMode(target, mode)
+                            directoryModes += target to mode
                         }
                         '2' -> {
                             if (size != 0L || !RuntimeArtifactVerifier.isSafeSymlinkTarget(root, entryName, linkName)) {
@@ -115,6 +116,8 @@ object SafeTarGzExtractor {
                     if (padding > 0L) skipFully(input, padding)
                 }
             }
+            // Apply directory modes last so read-only directories cannot block later entries.
+            directoryModes.asReversed().forEach { (directory, mode) -> applyMode(directory, mode) }
             Result(true, entries, expanded, "Archive extracted into isolated staging.")
         } catch (error: Exception) {
             stagingRoot.deleteRecursively()
