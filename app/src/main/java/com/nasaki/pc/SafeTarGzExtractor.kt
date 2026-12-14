@@ -61,6 +61,7 @@ object SafeTarGzExtractor {
                     val prefix = tarString(header, 345, 155)
                     val entryName = if (prefix.isBlank()) name else "$prefix/$name"
                     val type = header[156].toInt().toChar()
+                    val mode = parseOctal(header, 100, 8).toInt()
                     val size = parseOctal(header, 124, 12)
                     val linkName = tarString(header, 157, 100)
                     if (size < 0L || size > limits.maxSingleFileBytes) {
@@ -83,6 +84,7 @@ object SafeTarGzExtractor {
                                 if (!it.exists() && !it.mkdirs()) throw UnsafeArchive("Could not create parent directory.")
                             }
                             FileOutputStreamCompat.create(target, input, size)
+                            applyMode(target, mode)
                             expanded += size
                         }
                         '5' -> {
@@ -90,6 +92,7 @@ object SafeTarGzExtractor {
                             if (Files.exists(target.toPath(), LinkOption.NOFOLLOW_LINKS) &&
                                 !target.isDirectory) throw UnsafeArchive("Directory conflicts with an existing path.")
                             if (!target.exists() && !target.mkdirs()) throw UnsafeArchive("Could not create directory.")
+                            applyMode(target, mode)
                         }
                         '2' -> {
                             if (size != 0L || !RuntimeArtifactVerifier.isSafeSymlinkTarget(root, entryName, linkName)) {
@@ -163,6 +166,15 @@ object SafeTarGzExtractor {
         var end = offset
         while (end < offset + length && bytes[end].toInt() != 0) end++
         return String(bytes, offset, end - offset, Charsets.UTF_8)
+    }
+
+    private fun applyMode(file: File, mode: Int) {
+        // Ignore setuid/setgid/sticky bits; retain ordinary owner/group/other access bits.
+        if (!file.setReadable(mode and 0x124 != 0, false) ||
+            !file.setWritable(mode and 0x92 != 0, false) ||
+            !file.setExecutable(mode and 0x49 != 0, false)) {
+            throw UnsafeArchive("Could not apply safe file permissions.")
+        }
     }
 
     private fun ensureParentsAreSafe(root: File, parent: File?) {
