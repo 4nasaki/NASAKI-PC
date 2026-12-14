@@ -115,7 +115,9 @@ jobs:
                   link = header[157:257].split(b"\0", 1)[0].decode("utf-8", "strict")
 
                   normalized = name[:-1] if name.endswith("/") else name
-                  if normalized == ".":
+                  while normalized.startswith("./"):
+                      normalized = normalized[2:]
+                  if not normalized:
                       if name not in (".", "./") or kind != b"5" or size:
                           raise SystemExit(f"Invalid archive-root entry: {name!r}")
                       entries += 1
