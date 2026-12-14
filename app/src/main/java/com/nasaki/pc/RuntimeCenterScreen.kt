@@ -33,6 +33,7 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val snapshot = remember { mutableStateOf(RuntimeEnvironment.inspect(context)) }
     val engineStatus = remember { RuntimeEngineProvider.current().inspect(context) }
+    val linuxStatus = remember { LinuxRuntimeEngine.inspect(context) }
     val message = remember { mutableStateOf("Runtime components have not been installed.") }
 
     Column(
@@ -72,6 +73,9 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
         RuntimeRow("Local workspace", if (snapshot.value.workspaceReady) "PREPARED" else "NOT PREPARED")
         RuntimeRow("Linux workspace", if (snapshot.value.linuxWorkspaceReady) "PREPARED" else "NOT PREPARED")
         RuntimeRow("Linux ARM64 root filesystem", if (snapshot.value.linuxRootfsInstalled) "INSTALLED" else "NOT INSTALLED")
+        RuntimeRow("PRoot userspace launcher", if (linuxStatus.prootExecutable.isFile && linuxStatus.prootExecutable.canExecute()) "DETECTED" else "NOT INSTALLED")
+        RuntimeRow("Linux process engine", if (linuxStatus.available) "READY FOR DEVICE TEST" else "NOT READY")
+        Text(linuxStatus.detail, color = Color(0xFF777781), fontSize = 11.sp, lineHeight = 17.sp)
         RuntimeRow("Wine (Windows compatibility)", if (snapshot.value.wineInstalled) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Box64 (x86_64 translation)", if (snapshot.value.box64Installed) "DETECTED" else "NOT INSTALLED")
         RuntimeRow("Mali graphics bridge", if (snapshot.value.graphicsBridgeInstalled) "DETECTED" else "NOT INSTALLED")
