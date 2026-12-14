@@ -32,8 +32,8 @@ jobs:
           pinned_image="$(docker image inspect --format='{{index .RepoDigests 0}}' "$image")"
           test -n "$pinned_image"
           echo "TERMUX_BUILDER_IMAGE=$pinned_image" >> "$GITHUB_ENV"
-          printf '%s\\n' "$pinned_image" > builder-image.txt
-          printf 'Termux builder image: %s\\n' "$pinned_image" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$pinned_image" > builder-image.txt
+          printf 'Termux builder image: %s\n' "$pinned_image" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build PRoot and required ARM64 libraries in official Termux builder
         run: |
@@ -62,7 +62,14 @@ jobs:
             dpkg-deb --extract "$package" "extracted-packages/$package_name"
             cp "$package" verified-packages/
           done
+          proot_binary="$(find extracted-packages -type f -name proot -perm /111 -print -quit)"
+          test -n "$proot_binary"
+          file "$proot_binary" | grep -q "ELF 64-bit LSB.*ARM aarch64"
+          readelf -h "$proot_binary" | grep -q "Machine:.*AArch64"
           printf '%s\n' "Termux recipe commit: d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa" > verified-packages/BUILD-PROVENANCE.txt
+          printf '%s\n' "Termux builder image: $TERMUX_BUILDER_IMAGE" >> verified-packages/BUILD-PROVENANCE.txt
+          printf '%s\n' "PRoot binary: $proot_binary" >> verified-packages/BUILD-PROVENANCE.txt
+          find extracted-packages -type f -name '*.so*' -print | sort > verified-packages/SHARED-LIBRARIES.txt
           sha256sum verified-packages/*.deb > verified-packages/SHA256SUMS
 
       - name: Upload verified ARM64 packages for review
