@@ -14,7 +14,8 @@ class SafeTarGzExtractorTest {
     fun extractsRegularFilesAndDirectoriesIntoFreshStaging() {
         val archive = createTarGz(listOf(
             Entry("etc/", '5'),
-            Entry("etc/os-release", '0', "NAME=Alpine\n".toByteArray())
+            Entry("etc/os-release", '0', "NAME=Alpine\n".toByteArray()),
+            Entry("usr/bin/nasaki-test", '0', byteArrayOf(1, 2, 3), mode = 493)
         ))
         val staging = Files.createTempDirectory("nasaki-rootfs").toFile()
         staging.delete()
@@ -23,7 +24,8 @@ class SafeTarGzExtractorTest {
             assertTrue(result.detail, result.success)
             assertEquals("NAME=Alpine\n", File(staging, "etc/os-release").readText())
             assertTrue(File(staging, "etc").isDirectory)
-            assertEquals(2, result.entries)
+            assertTrue(File(staging, "usr/bin/nasaki-test").canExecute())
+            assertEquals(3, result.entries)
         } finally {
             archive.delete()
             staging.deleteRecursively()
@@ -84,7 +86,8 @@ class SafeTarGzExtractorTest {
         val name: String,
         val type: Char,
         val payload: ByteArray = byteArrayOf(),
-        val link: String = ""
+        val link: String = "",
+        val mode: Int = 420
     )
 
     private fun createTarGz(entries: List<Entry>): File {
@@ -92,7 +95,7 @@ class SafeTarGzExtractorTest {
         entries.forEach { entry ->
             val header = ByteArray(512)
             putString(header, 0, 100, entry.name)
-            putOctal(header, 100, 8, 420)
+            putOctal(header, 100, 8, entry.mode.toLong())
             putOctal(header, 108, 8, 0)
             putOctal(header, 116, 8, 0)
             putOctal(header, 124, 12, entry.payload.size.toLong())
