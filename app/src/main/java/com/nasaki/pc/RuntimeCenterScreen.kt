@@ -90,8 +90,9 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
             RuntimeRow("Distribution", AlpineRootfsManifest.DISTRIBUTION)
             RuntimeRow("Version / architecture", "${AlpineRootfsManifest.VERSION} / ${AlpineRootfsManifest.ARCHITECTURE}")
             RuntimeRow("Metadata", if (AlpineRootfsManifest.metadataIsValid()) "CHECKED" else "INVALID")
-            RuntimeRow("Install gate", if (AlpineRootfsManifest.isInstallable()) "VERIFIED" else "LOCKED")
-            Text("Official archive: ${AlpineRootfsManifest.ARCHIVE_NAME} (about 4 MB). The official SHA-256 and signing key still need independent verification; installation remains disabled.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+            RuntimeRow("Authenticated SHA-256", if (AlpineRootfsManifest.artifactTrustIsValid()) "VERIFIED" else "NOT VERIFIED")
+            RuntimeRow("Install gate", if (AlpineRootfsManifest.isInstallable()) "OPEN" else "LOCKED")
+            Text("The archive digest was authenticated in CI using Alpine's pinned GPG signing key. The Android installer and activation/rollback flow are not integrated yet, so installation remains disabled.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
         }
 
         Column(
