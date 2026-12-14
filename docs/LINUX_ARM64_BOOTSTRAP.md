@@ -94,7 +94,7 @@ The release directory lists the ARM64 minirootfs, checksum sidecar, and detached
 signature. The manifest now uses the version-specific v3.25 release URL and pins
 the signer fingerprint published on Alpine's official downloads page:
 `0482D84022F52DF1C4E7CD43293ACD0907D9495A`. The public key source is pinned
-to the Alpine netboot repository commit
+to the `alpinelinux/alpine-netboot` repository commit
 `2682f6a7441fe2b549f19d5453e9f8c785305bc2`; the verification workflow checks
 that the key file's actual fingerprint matches Alpine's published fingerprint
 before verifying the detached archive signature.
