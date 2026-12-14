@@ -71,7 +71,7 @@ jobs:
           kinds = {}
 
           def octal(field):
-              field = field.strip(b"\\0 ")
+              field = field.strip(b"\0 ")
               if not field:
                   return 0
               if field[0] & 0x80:
@@ -107,20 +107,20 @@ jobs:
                   if stored != check:
                       raise SystemExit("TAR header checksum mismatch")
 
-                  name = header[0:100].split(b"\\0", 1)[0].decode("utf-8", "strict")
-                  prefix = header[345:500].split(b"\\0", 1)[0].decode("utf-8", "strict")
+                  name = header[0:100].split(b"\0", 1)[0].decode("utf-8", "strict")
+                  prefix = header[345:500].split(b"\0", 1)[0].decode("utf-8", "strict")
                   name = f"{prefix}/{name}" if prefix else name
-                  kind = header[156:157] or b"\\0"
+                  kind = header[156:157] or b"\0"
                   size = octal(header[124:136])
-                  link = header[157:257].split(b"\\0", 1)[0].decode("utf-8", "strict")
+                  link = header[157:257].split(b"\0", 1)[0].decode("utf-8", "strict")
 
                   normalized = name[:-1] if name.endswith("/") else name
-                  if not normalized or normalized.startswith("/") or "\\\\" in normalized:
+                  if not normalized or normalized.startswith("/") or "\\" in normalized:
                       raise SystemExit(f"Unsafe TAR path: {name!r}")
                   if any(part in ("", ".", "..") for part in normalized.split("/")):
                       raise SystemExit(f"Unsupported TAR path segment: {name!r}")
 
-                  if kind not in (b"\\0", b"0", b"5", b"2"):
+                  if kind not in (b"\0", b"0", b"5", b"2"):
                       raise SystemExit(f"Unsupported TAR entry type {kind!r}: {name}")
                   if size > max_file:
                       raise SystemExit(f"Single file exceeds limit: {name}")
@@ -129,7 +129,7 @@ jobs:
 
                   if kind == b"2":
                       symlinks += 1
-                      if not link or link.startswith("/") or "\\\\" in link:
+                      if not link or link.startswith("/") or "\\" in link:
                           raise SystemExit(f"Unsafe symlink target: {name} -> {link}")
                       resolved = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), link))
                       if resolved == ".." or resolved.startswith("../") or resolved.startswith("/"):
@@ -138,7 +138,7 @@ jobs:
                   entries += 1
                   if entries > max_entries:
                       raise SystemExit("Archive has too many entries")
-                  if kind in (b"\\0", b"0"):
+                  if kind in (b"\0", b"0"):
                       expanded += size
                       if expanded > max_total:
                           raise SystemExit("Expanded archive exceeds limit")
@@ -159,13 +159,13 @@ jobs:
                   pass
 
           summary = (
-              f"Entries: {entries}\\nExpanded regular-file bytes: {expanded}\\n"
-              f"Symlinks: {symlinks}\\nEntry types: {kinds}\\n"
+              f"Entries: {entries}\nExpanded regular-file bytes: {expanded}\n"
+              f"Symlinks: {symlinks}\nEntry types: {kinds}\n"
               "Archive layout is compatible with the current NASAKI extractor limits."
           )
           print(summary)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as report:
-              report.write("### Alpine TAR compatibility audit\\n\\n" + summary + "\\n")
+              report.write("### Alpine TAR compatibility audit\n\n" + summary + "\n")
           PY
 
       - name: Upload authenticated checksum record
