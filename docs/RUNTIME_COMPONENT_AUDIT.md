@@ -8,7 +8,7 @@ This is an audit list, not a download manifest. NASAKI PC must not download or e
 |---|---|---|---|
 | Wine | Windows API compatibility | https://www.winehq.org/ | Select an Android-compatible build and review its exact license/source |
 | Box64 | x86_64-to-ARM64 translation | https://github.com/ptitSeb/box64 | Do not use a generic Linux/Termux binary as an Android runtime |
-| PRoot + Linux userspace | Filesystem/process environment | https://proot-me.github.io/ | Must match the runtime loader and libraries |
+| PRoot + Alpine ARM64 userspace | Filesystem/process environment | https://proot-me.github.io/ and https://alpinelinux.org/ | ARM64 binaries, dependencies, hashes and Alpine archive signature verified in CI; on-device execution pending |
 | DXVK | Direct3D 9/10/11 over Vulkan | https://github.com/doitsujin/dxvk | Only after host Vulkan validation |
 | Mali graphics research | Alternative Android graphics path | https://github.com/GunaCharanTeja/WinlatorMali | Experimental community reference; not verified on this device |
 
@@ -32,10 +32,10 @@ A separate WinlatorMali community fork documents a Mali configuration path. This
 
 ## Not approved yet
 
-- No component archive has been approved for download.
-- No checksum has been independently verified.
+- Wine and Box64 binaries are not yet selected, packaged, or approved for installation.
 - No Mali/Vulkan graphics backend has passed a device test.
 - No Windows executable has been launched by NASAKI PC.
+- PRoot and Alpine have passed CI artifact/extractor checks, but have not yet been installed and executed on the POCO X8 Pro.
 
 ## References
 
