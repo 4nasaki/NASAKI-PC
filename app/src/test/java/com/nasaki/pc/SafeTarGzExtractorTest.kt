@@ -64,6 +64,21 @@ class SafeTarGzExtractorTest {
     }
 
     @Test
+    fun rejectsArchiveWithoutBothTarEndMarkers() {
+        val archive = createTarGz(listOf(Entry("etc/os-release", '0', "NAME=Alpine".toByteArray())), includeEndMarkers = false)
+        val staging = Files.createTempDirectory("nasaki-rootfs-no-end").toFile()
+        staging.delete()
+        try {
+            val result = SafeTarGzExtractor.extract(archive, staging)
+            assertFalse(result.success)
+            assertFalse(staging.exists())
+        } finally {
+            archive.delete()
+            staging.deleteRecursively()
+        }
+    }
+
+    @Test
     fun enforcesExpandedSizeLimit() {
         val archive = createTarGz(listOf(Entry("large.bin", '0', ByteArray(1024))))
         val staging = Files.createTempDirectory("nasaki-rootfs-limit").toFile()
@@ -90,7 +105,7 @@ class SafeTarGzExtractorTest {
         val mode: Int = 420
     )
 
-    private fun createTarGz(entries: List<Entry>): File {
+    private fun createTarGz(entries: List<Entry>, includeEndMarkers: Boolean = true): File {
         val tar = ByteArrayOutputStream()
         entries.forEach { entry ->
             val header = ByteArray(512)
@@ -113,7 +128,7 @@ class SafeTarGzExtractorTest {
             val padding = (512 - entry.payload.size % 512) % 512
             if (padding > 0) tar.write(ByteArray(padding))
         }
-        tar.write(ByteArray(1024))
+        if (includeEndMarkers) tar.write(ByteArray(1024))
         val file = File.createTempFile("nasaki-test", ".tar.gz")
         GZIPOutputStream(file.outputStream()).use { it.write(tar.toByteArray()) }
         return file
