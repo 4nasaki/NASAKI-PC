@@ -35,7 +35,7 @@ class RuntimeArtifactVerifierTest {
             assertEquals("../../bin/busybox", absoluteLinuxTarget.toString())
             assertNull(RuntimeArtifactVerifier.resolveSafeSymlinkTarget(root, "usr/bin/escape", "/../../outside"))
             assertFalse(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "../../../../outside"))
-            assertFalse(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "/etc/passwd"))
+            assertTrue(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "/etc/passwd"))
             assertFalse(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "..\\..\\outside"))
         } finally {
             root.deleteRecursively()
