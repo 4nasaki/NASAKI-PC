@@ -91,14 +91,23 @@ aarch64 minirootfs archive:
 - Published archive size: approximately 4 MB (the installer cap is 32 MiB).
 
 The release directory lists the ARM64 minirootfs, checksum sidecar, and detached
-signature. The application manifest records these URLs and the target architecture.
-It deliberately does **not** contain a guessed digest or a trusted signing-key
-fingerprint. Consequently, `AlpineRootfsManifest.isInstallable()` must remain
-false until the digest is independently pinned and signature verification against
-an authenticated Alpine release key is implemented.
+signature. The manifest now uses the version-specific v3.25 release URL and pins
+the signer fingerprint published on Alpine's official downloads page:
+`0482D84022F52DF1C4E7CD43293ACD0907D9495A`. The public key source is pinned
+to the Alpine netboot repository commit
+`2682f6a7441fe2b549f19d5453e9f8c785305bc2`; the verification workflow checks
+that the key file's actual fingerprint matches Alpine's published fingerprint
+before verifying the detached archive signature.
 
-No archive is downloaded or extracted by this metadata change. Before enabling
-installation, implement all of the following:
+The application manifest deliberately does **not** contain a guessed digest.
+`AlpineRootfsManifest.isInstallable()` remains false until the workflow
+successfully authenticates the exact archive and its SHA-256 is pinned in the app.
+
+The manual/push-triggered workflow `.github/workflows/verify-alpine-rootfs.yml`
+downloads the exact versioned archive, checks the signing-key fingerprint,
+verifies the detached GPG signature, and emits the authenticated SHA-256 as an
+artifact. No archive is downloaded or extracted by the Android app yet. Before
+enabling installation, implement all of the following:
 
 1. Pin the official SHA-256 digest and authenticated release-key fingerprint.
 2. Verify the detached signature and the archive digest before extraction.
