@@ -49,12 +49,15 @@ class MainActivity : ComponentActivity() {
             ) {
                 var showDiagnostics by remember { mutableStateOf(false) }
                 var showContentLibrary by remember { mutableStateOf(false) }
+                var showRuntimeCenter by remember { mutableStateOf(false) }
                 when {
                     showDiagnostics -> DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
                     showContentLibrary -> ContentLibraryScreen(onBack = { showContentLibrary = false })
+                    showRuntimeCenter -> RuntimeCenterScreen(onBack = { showRuntimeCenter = false })
                     else -> NasakiHomeScreen(
                         onDiagnostics = { showDiagnostics = true },
-                        onContentLibrary = { showContentLibrary = true }
+                        onContentLibrary = { showContentLibrary = true },
+                        onRuntimeCenter = { showRuntimeCenter = true }
                     )
                 }
             }
@@ -63,7 +66,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun NasakiHomeScreen(onDiagnostics: () -> Unit, onContentLibrary: () -> Unit) {
+private fun NasakiHomeScreen(
+    onDiagnostics: () -> Unit,
+    onContentLibrary: () -> Unit,
+    onRuntimeCenter: () -> Unit
+) {
     Surface(modifier = Modifier.fillMaxSize(), color = NasakiBackground) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp),
@@ -86,28 +93,21 @@ private fun NasakiHomeScreen(onDiagnostics: () -> Unit, onContentLibrary: () -> 
             ) {
                 Text("YOUR PC LIBRARY", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
                 Spacer(Modifier.height(12.dp))
-                Text("Your games.\\nOn your device.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Your games.\nOn your device.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 Spacer(Modifier.height(10.dp))
                 Text("The local gaming environment is being built. No cloud streaming.", fontSize = 14.sp, lineHeight = 21.sp, color = Color(0xFFB7B7C0))
             }
 
             Text("SYSTEM STATUS", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
             StatusRow("Android interface", "READY")
-            StatusRow(
-                label = "Device diagnostics",
-                status = "OPEN",
-                modifier = Modifier.clickable(onClick = onDiagnostics)
-            )
-            StatusRow(
-                label = "Maps & Mods library",
-                status = "OPEN",
-                modifier = Modifier.clickable(onClick = onContentLibrary)
-            )
-            StatusRow("Compatibility runtime", "NOT INSTALLED")
+            StatusRow("Runtime center", "OPEN", Modifier.clickable(onClick = onRuntimeCenter))
+            StatusRow("Device diagnostics", "OPEN", Modifier.clickable(onClick = onDiagnostics))
+            StatusRow("Maps & Mods library", "OPEN", Modifier.clickable(onClick = onContentLibrary))
+            StatusRow("Wine / Box64 engine", "NOT INSTALLED")
 
             Spacer(Modifier.weight(1f))
             Text(
-                "NASAKI PC  •  EXPERIMENTAL BUILD 0.3.0",
+                "NASAKI PC  •  EXPERIMENTAL BUILD 0.4.0",
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 fontSize = 10.sp,
                 letterSpacing = 1.sp,
