@@ -102,7 +102,7 @@ class SafeTarGzExtractorTest {
         val type: Char,
         val payload: ByteArray = byteArrayOf(),
         val link: String = "",
-        val mode: Int = 420
+        val mode: Int = if (type == '5') 493 else 420
     )
 
     private fun createTarGz(entries: List<Entry>, includeEndMarkers: Boolean = true): File {
