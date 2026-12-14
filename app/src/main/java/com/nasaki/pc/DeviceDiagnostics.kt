@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +44,7 @@ fun DeviceDiagnosticsScreen(onBack: () -> Unit) {
     val glesVersion = context.packageManager.systemAvailableFeatures
         .firstOrNull { it.name == "android.hardware.opengles.aep" }?.version ?: 0
     val hasVulkan = context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
+    val nativeVulkanReport = remember { GraphicsProbe.inspect() }
 
     Column(
         modifier = Modifier
@@ -61,19 +63,30 @@ fun DeviceDiagnosticsScreen(onBack: () -> Unit) {
         Text("DEVICE DIAGNOSTICS", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
         Text("Hardware profile", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         DiagnosticRow("Device", "${Build.MANUFACTURER} ${Build.MODEL}")
-        DiagnosticRow("Android", " ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+        DiagnosticRow("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         DiagnosticRow("CPU architecture", Build.SUPPORTED_ABIS.joinToString())
         DiagnosticRow("Available CPU cores", Runtime.getRuntime().availableProcessors().toString())
         DiagnosticRow("Total RAM", String.format("%.2f GB", totalRamGb))
         DiagnosticRow("Available RAM", String.format("%.2f GB", availableRamGb))
         Spacer(Modifier.height(8.dp))
-        Text("GRAPHICS CAPABILITIES", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
+        Text("ANDROID GRAPHICS FLAGS", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
         DiagnosticRow("Vulkan hardware feature", if (hasVulkan) "AVAILABLE" else "NOT REPORTED")
         DiagnosticRow("Vulkan version code", if (vulkanVersion > 0) vulkanVersion.toString() else "NOT REPORTED")
         DiagnosticRow("Vulkan level code", if (vulkanLevel > 0) vulkanLevel.toString() else "NOT REPORTED")
         DiagnosticRow("OpenGL ES AEP", if (glesVersion > 0) "SUPPORTED" else "NOT REPORTED")
+        Spacer(Modifier.height(8.dp))
+        Text("NATIVE VULKAN DRIVER REPORT", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
         Text(
-            "These are Android-reported capabilities, not a benchmark. Vulkan feature flags do not prove that a specific Windows game or graphics translation layer will work.",
+            nativeVulkanReport,
+            modifier = Modifier.fillMaxWidth()
+                .background(DiagnosticSurface, RoundedCornerShape(12.dp))
+                .padding(14.dp),
+            color = Color(0xFFD5D5DC),
+            fontSize = 11.sp,
+            lineHeight = 16.sp
+        )
+        Text(
+            "The native probe calls the Android Vulkan loader and enumerates the physical GPU, driver-reported API version, device extensions, queue families and device-local memory heaps. This is not a DXVK compatibility test or a Windows-game benchmark.",
             color = Color(0xFF9999A3),
             fontSize = 12.sp,
             lineHeight = 18.sp
