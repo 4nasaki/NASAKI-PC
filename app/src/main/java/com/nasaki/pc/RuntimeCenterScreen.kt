@@ -1,0 +1,99 @@
+package com.nasaki.pc
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val RuntimeBackground = Color(0xFF0B0B0F)
+private val RuntimeSurface = Color(0xFF16161D)
+
+@Composable
+fun RuntimeCenterScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val snapshot = remember { mutableStateOf(RuntimeEnvironment.inspect(context)) }
+    val message = remember { mutableStateOf("Runtime components have not been installed.") }
+
+    Column(
+        modifier = Modifier.fillMaxSize().background(RuntimeBackground)
+            .verticalScroll(rememberScrollState()).padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        Text("‹  BACK", color = Color(0xFFB7B7C0), fontSize = 13.sp,
+            modifier = Modifier.clickable(onClick = onBack).padding(vertical = 6.dp))
+        Text("LOCAL RUNTIME", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
+        Text("Runtime center", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "This screen checks the phone and prepares private folders for future runtime components. It does not install or emulate Windows yet.",
+            color = Color(0xFFB7B7C0), fontSize = 13.sp, lineHeight = 19.sp
+        )
+
+        Text("DEVICE REQUIREMENTS", color = Color(0xFF9A9AA3), fontSize = 10.sp, letterSpacing = 1.5.sp)
+        RuntimeRow("ARM64 support", if (snapshot.value.arm64Supported) "DETECTED" else "NOT FOUND")
+        RuntimeRow("Supported ABIs", snapshot.value.supportedAbis.joinToString())
+        RuntimeRow("Total RAM", String.format("%.1f GB", snapshot.value.totalRamGb))
+        RuntimeRow("Free app storage volume", String.format("%.1f GB", snapshot.value.freeStorageGb))
+
+        Spacer(Modifier.height(3.dp))
+        Text("RUNTIME COMPONENTS", color = Color(0xFF9A9AA3), fontSize = 10.sp, letterSpacing = 1.5.sp)
+        RuntimeRow("Local workspace", if (snapshot.value.workspaceReady) "PREPARED" else "NOT PREPARED")
+        RuntimeRow("Wine (Windows compatibility)", if (snapshot.value.wineInstalled) "DETECTED" else "NOT INSTALLED")
+        RuntimeRow("Box64 (x86_64 translation)", if (snapshot.value.box64Installed) "DETECTED" else "NOT INSTALLED")
+        RuntimeRow("Mali graphics bridge", if (snapshot.value.graphicsBridgeInstalled) "DETECTED" else "NOT INSTALLED")
+
+        Column(
+            modifier = Modifier.fillMaxWidth().background(RuntimeSurface, RoundedCornerShape(14.dp))
+                .clickable {
+                    val ready = RuntimeEnvironment.prepareWorkspace(context)
+                    snapshot.value = RuntimeEnvironment.inspect(context)
+                    message.value = if (ready) {
+                        "Local folders prepared successfully. No runtime binaries were downloaded."
+                    } else {
+                        "Could not prepare every local folder. Check available storage."
+                    }
+                }.padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text("PREPARE LOCAL WORKSPACE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("Create private folders for runtime, games, profiles, logs and cache.", color = Color(0xFF9A9AA3), fontSize = 11.sp)
+        }
+        Text(message.value, color = Color(0xFFB7B7C0), fontSize = 12.sp, lineHeight = 18.sp)
+        Text(
+            "A component is marked installed only when its expected local file exists. A detected file alone does not prove that the component can launch games.",
+            color = Color(0xFF777781), fontSize = 11.sp, lineHeight = 17.sp
+        )
+    }
+}
+
+@Composable
+private fun RuntimeRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().background(RuntimeSurface, RoundedCornerShape(11.dp))
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = Color(0xFFB7B7C0), fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(value, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
