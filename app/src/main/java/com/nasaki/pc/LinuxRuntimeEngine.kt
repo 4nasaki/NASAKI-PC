@@ -98,7 +98,7 @@ object LinuxRuntimeEngine {
             ).directory(RuntimeEnvironment.workspaceRoot(appContext))
 
             builder.environment().apply {
-                this[ProotRuntimeManifest.LIBRARY_PATH_ENV] = libraryDirectory.absolutePath
+                this[LinuxRuntimeManifest.LIBRARY_PATH_ENV] = libraryDirectory.absolutePath
                 this[LinuxRuntimeManifest.LOADER_OVERRIDE_ENV] = loader.absolutePath
                 this["PROOT_TMP_DIR"] = tempDirectory.absolutePath
                 remove("LD_PRELOAD")
