@@ -15,6 +15,8 @@ class RuntimeArtifactVerifierTest {
         val root = Files.createTempDirectory("nasaki-stage").toFile()
         try {
             assertNotNull(RuntimeArtifactVerifier.resolveSafeEntry(root, "usr/bin/sh"))
+            assertNotNull(RuntimeArtifactVerifier.resolveSafeEntry(root, "./usr/bin/sh"))
+            assertNotNull(RuntimeArtifactVerifier.resolveSafeEntry(root, "./tmp/"))
             assertNull(RuntimeArtifactVerifier.resolveSafeEntry(root, "../outside"))
             assertNull(RuntimeArtifactVerifier.resolveSafeEntry(root, "/etc/passwd"))
             assertNull(RuntimeArtifactVerifier.resolveSafeEntry(root, "usr\\bin\\sh"))
