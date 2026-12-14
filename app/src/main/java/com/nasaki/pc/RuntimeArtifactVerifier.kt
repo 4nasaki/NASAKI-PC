@@ -79,20 +79,37 @@ object RuntimeArtifactVerifier {
         }
     }
 
-    /** Reject symlink targets that could escape the staging directory. */
-    fun isSafeSymlinkTarget(stagingRoot: File, entryPath: String, linkTarget: String): Boolean {
-        if (entryPath.isBlank() || linkTarget.isBlank()) return false
-        if (linkTarget.startsWith("/") || linkTarget.startsWith("\\")) return false
-        if (linkTarget.contains('\\')) return false
-        if (linkTarget.split('/').any { it.isEmpty() || it == "." }) return false
+    /**
+     * Resolve a TAR symlink target as a path inside the staged rootfs.
+     * Absolute Linux paths are rewritten to relative links so they cannot point
+     * at the Android host filesystem when created outside a chroot.
+     */
+    fun resolveSafeSymlinkTarget(stagingRoot: File, entryPath: String, linkTarget: String): java.nio.file.Path? {
+        if (entryPath.isBlank() || linkTarget.isBlank() || linkTarget.contains('\\\\')) return null
         return try {
             val root = stagingRoot.canonicalFile
-            val safeEntry = resolveSafeEntry(root, entryPath) ?: return false
-            val parent = safeEntry.parentFile ?: return false
-            val resolved = File(parent, linkTarget).canonicalFile
-            resolved.path == root.path || resolved.path.startsWith(root.path + File.separator)
+            val safeEntry = resolveSafeEntry(root, entryPath) ?: return null
+            val parent = safeEntry.parentFile ?: return null
+            val resolved = if (linkTarget.startsWith("/")) {
+                if (linkTarget.startsWith("//")) return null
+                File(root, linkTarget.removePrefix("/")).canonicalFile
+            } else {
+                if (linkTarget.split('/').any { it.isEmpty() || it == "." }) return null
+                File(parent, linkTarget).canonicalFile
+            }
+            val prefix = root.path.trimEnd(File.separatorChar) + File.separator
+            if (resolved.path != root.path && !resolved.path.startsWith(prefix)) return null
+            if (linkTarget.startsWith("/")) {
+                parent.toPath().relativize(resolved.toPath())
+            } else {
+                java.nio.file.Paths.get(linkTarget)
+            }
         } catch (_: Exception) {
-            false
+            null
         }
     }
-}
+
+    /** Reject symlink targets that could escape the staging directory. */
+    fun isSafeSymlinkTarget(stagingRoot: File, entryPath: String, linkTarget: String): Boolean =
+        resolveSafeSymlinkTarget(stagingRoot, entryPath, linkTarget) != null
+}}
