@@ -62,12 +62,14 @@ object RuntimeArtifactVerifier {
         if (entryName.isBlank() || entryName.startsWith("/") || entryName.startsWith("\\")) return null
         if (entryName.contains('\\')) return null
 
-        val segments = entryName.split('/')
+        val normalized = entryName.removeSuffix("/")
+        if (normalized.isBlank()) return null
+        val segments = normalized.split('/')
         if (segments.any { it.isEmpty() || it == "." || it == ".." }) return null
 
         return try {
             val root = stagingRoot.canonicalFile
-            val target = File(root, entryName).canonicalFile
+            val target = File(root, normalized).canonicalFile
             val rootPrefix = root.path.trimEnd(File.separatorChar) + File.separator
             if (target.path.startsWith(rootPrefix)) target else null
         } catch (_: Exception) {
@@ -81,9 +83,10 @@ object RuntimeArtifactVerifier {
         if (linkTarget.startsWith("/") || linkTarget.startsWith("\\")) return false
         if (linkTarget.contains('\\')) return false
         return try {
-            val parent = File("/safe-root", entryPath).parentFile ?: return false
-            val resolved = File(parent, linkTarget).canonicalFile
             val root = File("/safe-root").canonicalFile
+            val safeEntry = resolveSafeEntry(root, entryPath) ?: return false
+            val parent = safeEntry.parentFile ?: return false
+            val resolved = File(parent, linkTarget).canonicalFile
             resolved.path == root.path || resolved.path.startsWith(root.path + File.separator)
         } catch (_: Exception) {
             false
