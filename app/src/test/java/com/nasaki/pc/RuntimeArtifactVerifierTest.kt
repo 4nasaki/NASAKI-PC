@@ -31,6 +31,9 @@ class RuntimeArtifactVerifierTest {
         val root = Files.createTempDirectory("nasaki-links").toFile()
         try {
             assertTrue(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "../lib/sh"))
+            val absoluteLinuxTarget = RuntimeArtifactVerifier.resolveSafeSymlinkTarget(root, "usr/bin/yes", "/bin/busybox")
+            assertEquals("../../bin/busybox", absoluteLinuxTarget.toString())
+            assertNull(RuntimeArtifactVerifier.resolveSafeSymlinkTarget(root, "usr/bin/escape", "/../../outside"))
             assertFalse(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "../../../../outside"))
             assertFalse(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "/etc/passwd"))
             assertFalse(RuntimeArtifactVerifier.isSafeSymlinkTarget(root, "usr/bin/sh", "..\\..\\outside"))
