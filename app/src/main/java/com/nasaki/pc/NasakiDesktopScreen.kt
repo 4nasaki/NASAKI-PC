@@ -47,7 +47,8 @@ fun NasakiDesktopScreen(
     onExitDesktop: () -> Unit,
     onDiagnostics: () -> Unit,
     onFiles: () -> Unit,
-    onRuntime: () -> Unit
+    onRuntime: () -> Unit,
+    onBrowser: () -> Unit
 ) {
     var startOpen by remember { mutableStateOf(false) }
     var activeWindow by remember { mutableStateOf<String?>(null) }
@@ -105,6 +106,8 @@ fun NasakiDesktopScreen(
                     DesktopTile("◎", "PC Games", "Engine not installed", Modifier.weight(1f)) { activeWindow = "PC Games" }
                 }
 
+                DesktopTile("🌐", "Browser", "Browse the web", Modifier.fillMaxWidth()) { onBrowser() }
+
                 Spacer(Modifier.weight(1f))
                 Text("NASAKI OS PREVIEW  •  DESKTOP SHELL", color = Color(0xFF666B76), fontSize = 9.sp, letterSpacing = 1.2.sp,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 14.dp))
@@ -120,6 +123,7 @@ fun NasakiDesktopScreen(
                     Text("My Files", color = Color.White, modifier = Modifier.clickable { startOpen = false; onFiles() })
                     Text("Diagnostics", color = Color.White, modifier = Modifier.clickable { startOpen = false; onDiagnostics() })
                     Text("Runtime Center", color = Color.White, modifier = Modifier.clickable { startOpen = false; onRuntime() })
+                    Text("Browser", color = Color.White, modifier = Modifier.clickable { startOpen = false; onBrowser() })
                     Text("Return to Android app", color = Color(0xFFB9E5C8), modifier = Modifier.clickable { startOpen = false; onExitDesktop() })
                 }
             }
