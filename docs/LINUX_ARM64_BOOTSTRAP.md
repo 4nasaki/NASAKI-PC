@@ -74,7 +74,7 @@ Reference recipe: https://github.com/termux/termux-packages/blob/master/packages
 - safe archive-entry resolution beneath a staging directory;
 - symlink target containment checks.
 
-These are validation primitives only. A separate `SafeTarGzExtractor` has now been added for a fresh private staging directory. It streams TAR.GZ entries, validates TAR header checksums, enforces entry/per-file/expanded-size limits, rejects traversal and unsupported entry types (including hard links and device nodes), permits only contained relative symlinks, and preserves ordinary executable permissions. Unit tests cover normal extraction, executable bits, traversal, hard-link rejection and expanded-size limits.
+These are validation primitives only. A separate `SafeTarGzExtractor` has now been added for a fresh private staging directory. It streams TAR.GZ entries, validates TAR header checksums and both end markers, drains the gzip stream to validate its trailer/CRC, enforces entry/per-file/expanded-size limits, rejects traversal and unsupported entry types (including hard links and device nodes), permits only contained relative symlinks, and preserves ordinary executable permissions. Unit tests cover normal extraction, executable bits, traversal, hard-link rejection, expanded-size limits and malformed/missing end markers.
 
 The extractor is not connected to a downloader or installer. It does not verify Alpine signatures, activate a rootfs, or write the ready marker. The archive must first pass authenticated signature and pinned SHA-256 verification; only then may a future installer call the extractor and validate the resulting ARM64 rootfs.
 
