@@ -120,13 +120,13 @@ object SafeTarGzExtractor {
                             directoryModes += target to mode
                         }
                         '2' -> {
-                            if (size != 0L || !RuntimeArtifactVerifier.isSafeSymlinkTarget(root, entryName, linkName)) {
-                                throw UnsafeArchive("Unsafe symbolic link.")
-                            }
+                            if (size != 0L) throw UnsafeArchive("Symbolic link has an unexpected payload.")
+                            val safeLinkTarget = RuntimeArtifactVerifier.resolveSafeSymlinkTarget(root, entryName, linkName)
+                                ?: throw UnsafeArchive("Symbolic link target escapes the rootfs.")
                             if (Files.exists(target.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                                 throw UnsafeArchive("Symbolic link would overwrite an existing path.")
                             }
-                            Files.createSymbolicLink(target.toPath(), java.nio.file.Paths.get(linkName))
+                            Files.createSymbolicLink(target.toPath(), safeLinkTarget)
                         }
                         else -> throw UnsafeArchive("Unsupported TAR entry type: ${type.code}.")
                     }
