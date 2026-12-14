@@ -6,13 +6,41 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Build PRoot ARM64 packages"]
+    types: [ completed ]
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Download verified PRoot runtime payload
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: nasaki-proot-arm64-runtime
+          path: app/src/main/assets/nasaki-runtime/proot
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Package PRoot loader for Android's native library directory
+        if: github.event_name == 'workflow_run'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          cp app/src/main/assets/nasaki-runtime/proot/loader/libproot-loader.so app/src/main/jniLibs/arm64-v8a/libproot-loader.so
+          chmod 755 app/src/main/jniLibs/arm64-v8a/libproot-loader.so
+          file app/src/main/jniLibs/arm64-v8a/libproot-loader.so
+          readelf -h app/src/main/jniLibs/arm64-v8a/libproot-loader.so | grep -q "Machine:.*AArch64"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
