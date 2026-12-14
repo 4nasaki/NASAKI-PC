@@ -75,3 +75,37 @@ Reference recipe: https://github.com/termux/termux-packages/blob/master/packages
 - symlink target containment checks.
 
 These are validation primitives only. No network download, archive extraction, activation, or rootfs-ready marker is implemented yet. A future installer must call these checks before extracting and must activate the staged rootfs atomically only after full validation.
+
+
+## Alpine ARM64 rootfs candidate (metadata only)
+
+The initial distribution candidate is the official Alpine Linux 3.25.0
+aarch64 minirootfs archive:
+
+- Archive: `alpine-minirootfs-3.25.0-aarch64.tar.gz`
+- Official release directory: `https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/`
+- SHA-256 sidecar: the same archive URL with `.sha256` appended
+- Detached signature: the same archive URL with `.asc` appended
+- Published archive size: approximately 4 MB (the installer cap is 32 MiB).
+
+The release directory lists the ARM64 minirootfs, checksum sidecar, and detached
+signature. The application manifest records these URLs and the target architecture.
+It deliberately does **not** contain a guessed digest or a trusted signing-key
+fingerprint. Consequently, `AlpineRootfsManifest.isInstallable()` must remain
+false until the digest is independently pinned and signature verification against
+an authenticated Alpine release key is implemented.
+
+No archive is downloaded or extracted by this metadata change. Before enabling
+installation, implement all of the following:
+
+1. Pin the official SHA-256 digest and authenticated release-key fingerprint.
+2. Verify the detached signature and the archive digest before extraction.
+3. Extract only into a fresh staging directory using canonical path containment.
+4. Reject absolute paths, traversal, hard links, device nodes, and unsafe symlinks.
+5. Enforce per-file, total-uncompressed-size, and entry-count limits.
+6. Validate required ARM64 ELF binaries and libraries before writing the ready marker.
+7. Atomically activate the new rootfs; preserve the previous one for rollback.
+8. Run `/usr/bin/uname -m` through the verified PRoot binary on the actual phone.
+
+Alpine under PRoot is a Linux userspace sharing Android's kernel; it is not a VM
+and does not boot a separate Linux kernel.
