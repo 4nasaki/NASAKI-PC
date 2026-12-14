@@ -1,0 +1,61 @@
+name: Verify Alpine ARM64 rootfs signature
+
+on:
+  push:
+    paths:
+      - ".github/workflows/verify-alpine-rootfs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnupg ca-certificates curl git
+
+      - name: Fetch pinned Alpine signing key source
+        run: |
+          git init alpine-netboot
+          git -C alpine-netboot remote add origin https://git-old.alpinelinux.org/alpine-netboot
+          git -C alpine-netboot fetch --depth 1 origin 2682f6a7441fe2b549f19d5453e9f8c785305bc2
+          git -C alpine-netboot checkout --detach FETCH_HEAD
+          git -C alpine-netboot show HEAD:ncopa.asc > ncopa.asc
+
+      - name: Verify signing-key fingerprint against Alpine's published fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="0482D84022F52DF1C4E7CD43293ACD0907D9495A"
+          actual="$(gpg --batch --show-keys --with-colons ncopa.asc | awk -F: '$1 == "fpr" { print toupper($10); exit }')"
+          echo "Expected fingerprint: $expected"
+          echo "Actual fingerprint:   $actual"
+          test "$actual" = "$expected"
+
+      - name: Download and authenticate official ARM64 minirootfs
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64"
+          archive="alpine-minirootfs-3.25.0-aarch64.tar.gz"
+          curl --fail --location --retry 3 --output "$archive" "$base/$archive"
+          curl --fail --location --retry 3 --output "$archive.asc" "$base/$archive.asc"
+          gpg --batch --import ncopa.asc
+          gpg --batch --verify "$archive.asc" "$archive"
+          sha256sum "$archive" | tee SHA256SUMS
+          printf '\nAuthenticated signer fingerprint: %s\n' "$expected" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Verified archive: %s\n' "$archive" >> "$GITHUB_STEP_SUMMARY"
+          printf '\nSHA-256:\n\n' >> "$GITHUB_STEP_SUMMARY"
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload authenticated checksum record
+        uses: actions/upload-artifact@v4
+        with:
+          name: alpine-3.25.0-aarch64-authenticated-checksum
+          path: SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
