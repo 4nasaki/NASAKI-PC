@@ -49,3 +49,29 @@ The app currently creates these directories and reports whether they exist. Dire
 ## Current implementation boundary
 
 `RuntimeEnvironment` prepares and inspects the private directory layout. The Linux root filesystem status is considered installed only when a future verified installer writes `.nasaki-rootfs-ready` after completing validation. No current code writes that marker, downloads a distribution, extracts archives, or launches Linux processes.
+
+
+## PRoot source audit (pinned candidate; not yet packaged)
+
+The Termux package recipe currently identifies the upstream PRoot source as:
+
+- Upstream project: https://github.com/termux/proot
+- Candidate version: `5.1.107.102`
+- Source archive: `https://github.com/termux/proot/archive/v5.1.107.102.zip`
+- Source SHA-256: `30d12a6e2cc4147123756ff58edea262d3083bbc238c12d0ab9b39e3d1c40852`
+- License: GPL-2.0
+- Termux package dependencies: `libandroid-shmem` and `libtalloc`
+- Termux build option: `PROOT_WITH_LIBANDROID_SHMEM=true`
+
+This is a reproducible source reference, not a ready-to-run Android executable. NASAKI must build and package PRoot plus its required libraries for arm64-v8a, or otherwise supply compatible audited binaries. Do not copy an arbitrary PRoot binary and assume its ABI or dependencies match.
+
+Reference recipe: https://github.com/termux/termux-packages/blob/master/packages/proot/build.sh
+
+## Artifact safety primitives
+
+`RuntimeArtifactVerifier` now provides:
+- streaming SHA-256 verification with an explicit maximum file size;
+- safe archive-entry resolution beneath a staging directory;
+- symlink target containment checks.
+
+These are validation primitives only. No network download, archive extraction, activation, or rootfs-ready marker is implemented yet. A future installer must call these checks before extracting and must activate the staged rootfs atomically only after full validation.
