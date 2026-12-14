@@ -34,6 +34,29 @@ class SafeTarGzExtractorTest {
     }
 
     @Test
+    fun rewritesAbsoluteLinuxSymlinkWithoutLeavingStagingRoot() {
+        val archive = createTarGz(listOf(
+            Entry("bin/", '5'),
+            Entry("bin/busybox", '0', byteArrayOf(1, 2, 3)),
+            Entry("usr/", '5'),
+            Entry("usr/bin/", '5'),
+            Entry("usr/bin/yes", '2', link = "/bin/busybox")
+        ))
+        val staging = Files.createTempDirectory("nasaki-rootfs-absolute-link").toFile()
+        staging.delete()
+        try {
+            val result = SafeTarGzExtractor.extract(archive, staging)
+            assertTrue(result.detail, result.success)
+            val storedTarget = Files.readSymbolicLink(File(staging, "usr/bin/yes").toPath()).toString()
+            assertEquals("../../bin/busybox", storedTarget)
+            assertEquals(File(staging, "bin/busybox").canonicalFile, File(staging, "usr/bin/yes").canonicalFile)
+        } finally {
+            archive.delete()
+            staging.deleteRecursively()
+        }
+    }
+
+    @Test
     fun rejectsTraversalAndRemovesPartialStaging() {
         val archive = createTarGz(listOf(Entry("../escape", '0', byteArrayOf(1))))
         val staging = Files.createTempDirectory("nasaki-rootfs-bad").toFile()
