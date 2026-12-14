@@ -105,9 +105,9 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
                         mainHandler.post {
                             message.value = buildString {
                                 append(result.detail)
-                                if (result.stdout.isNotBlank()) append("\\nOutput: ").append(result.stdout.trim())
-                                if (result.stderr.isNotBlank()) append("\\nDetails: ").append(result.stderr.trim())
-                                result.exitCode?.let { append("\\nExit code: ").append(it) }
+                                if (result.stdout.isNotBlank()) append("\nOutput: ").append(result.stdout.trim())
+                                if (result.stderr.isNotBlank()) append("\nDetails: ").append(result.stderr.trim())
+                                result.exitCode?.let { append("\nExit code: ").append(it) }
                             }
                             testing.value = false
                         }
