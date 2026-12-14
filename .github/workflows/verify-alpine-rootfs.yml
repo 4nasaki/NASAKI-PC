@@ -139,9 +139,12 @@ jobs:
 
                   if kind == b"2":
                       symlinks += 1
-                      if not link or link.startswith("/") or "\\" in link:
+                      if not link or "\\" in link or link.startswith("//"):
                           raise SystemExit(f"Unsafe symlink target: {name} -> {link}")
-                      resolved = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), link))
+                      if link.startswith("/"):
+                          resolved = posixpath.normpath(link.lstrip("/"))
+                      else:
+                          resolved = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), link))
                       if resolved == ".." or resolved.startswith("../") or resolved.startswith("/"):
                           raise SystemExit(f"Escaping symlink target: {name} -> {link}")
 
