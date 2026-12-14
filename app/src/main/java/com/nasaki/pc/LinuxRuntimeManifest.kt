@@ -6,7 +6,7 @@ package com.nasaki.pc
  */
 object LinuxRuntimeManifest {
     const val PROOT_VERSION = "5.1.107.105"
-    const val SOURCE_URL = "https://github.com/termux/proot/archive/v5.1.107.102.zip"
+    const val SOURCE_URL = "https://github.com/termux/proot/archive/v5.1.107.105.zip"
     const val SOURCE_SHA256 = "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971"
     const val LICENSE = "GPL-2.0"
     const val REQUIRED_DEPENDENCIES = "libandroid-shmem, libtalloc"
