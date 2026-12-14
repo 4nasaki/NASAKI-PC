@@ -35,8 +35,24 @@ private val NasakiSurface = Color(0xFF16161D)
 private val NasakiAccent = Color(0xFFE5E5E5)
 
 class MainActivity : ComponentActivity() {
+    private lateinit var externalDisplayController: NasakiExternalDisplayController
+    private var desktopSessionRequested = false
+
+    override fun onStart() {
+        super.onStart()
+        if (desktopSessionRequested && ::externalDisplayController.isInitialized) {
+            externalDisplayController.start()
+        }
+    }
+
+    override fun onStop() {
+        if (::externalDisplayController.isInitialized) externalDisplayController.stop()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        externalDisplayController = NasakiExternalDisplayController(this)
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
@@ -55,17 +71,53 @@ class MainActivity : ComponentActivity() {
                 when {
                     showBrowser -> NasakiBrowserScreen(onBack = { showBrowser = false })
                     desktopMode -> NasakiDesktopScreen(
-                        onExitDesktop = { desktopMode = false },
-                        onDiagnostics = { desktopMode = false; showDiagnostics = true },
-                        onFiles = { desktopMode = false; showContentLibrary = true },
-                        onRuntime = { desktopMode = false; showRuntimeCenter = true },
-                        onBrowser = { desktopMode = false; showBrowser = true }
+                        onExitDesktop = {
+                            desktopSessionRequested = false
+                            externalDisplayController.stop()
+                            NasakiSessionManager.stop(this@MainActivity)
+                            desktopMode = false
+                        },
+                        onDiagnostics = {
+                            desktopSessionRequested = false
+                            externalDisplayController.stop()
+                            NasakiSessionManager.stop(this@MainActivity)
+                            desktopMode = false
+                            showDiagnostics = true
+                        },
+                        onFiles = {
+                            desktopSessionRequested = false
+                            externalDisplayController.stop()
+                            NasakiSessionManager.stop(this@MainActivity)
+                            desktopMode = false
+                            showContentLibrary = true
+                        },
+                        onRuntime = {
+                            desktopSessionRequested = false
+                            externalDisplayController.stop()
+                            NasakiSessionManager.stop(this@MainActivity)
+                            desktopMode = false
+                            showRuntimeCenter = true
+                        },
+                        onBrowser = {
+                            desktopSessionRequested = false
+                            externalDisplayController.stop()
+                            NasakiSessionManager.stop(this@MainActivity)
+                            desktopMode = false
+                            showBrowser = true
+                        }
                     )
                     showDiagnostics -> DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
                     showContentLibrary -> ContentLibraryScreen(onBack = { showContentLibrary = false })
                     showRuntimeCenter -> RuntimeCenterScreen(onBack = { showRuntimeCenter = false })
                     else -> NasakiHomeScreen(
-                        onDesktop = { desktopMode = true },
+                        onDesktop = {
+                            val session = NasakiSessionManager.start(this@MainActivity)
+                            desktopSessionRequested = session.state == NasakiSessionState.ACTIVE
+                            if (desktopSessionRequested) {
+                                externalDisplayController.start()
+                                desktopMode = true
+                            }
+                        },
                         onDiagnostics = { showDiagnostics = true },
                         onContentLibrary = { showContentLibrary = true },
                         onRuntimeCenter = { showRuntimeCenter = true }
