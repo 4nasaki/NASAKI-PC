@@ -88,6 +88,11 @@ object SafeTarGzExtractor {
                         throw UnsafeArchive("Entry size exceeds the allowed limit.")
                     }
 
+                    // Common tar producers include the archive root as "./"; it maps to our fresh staging root.
+                    if (entryName == "." || entryName == "./") {
+                        if (type != '5' || size != 0L) throw UnsafeArchive("Invalid archive-root entry.")
+                        continue
+                    }
                     val target = RuntimeArtifactVerifier.resolveSafeEntry(root, entryName)
                         ?: throw UnsafeArchive("Unsafe archive path: $entryName")
                     ensureParentsAreSafe(root, target.parentFile)
