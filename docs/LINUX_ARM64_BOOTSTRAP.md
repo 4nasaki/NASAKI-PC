@@ -99,9 +99,14 @@ to the `alpinelinux/alpine-netboot` repository commit
 that the key file's actual fingerprint matches Alpine's published fingerprint
 before verifying the detached archive signature.
 
-The application manifest deliberately does **not** contain a guessed digest.
-`AlpineRootfsManifest.isInstallable()` remains false until the workflow
-successfully authenticates the exact archive and its SHA-256 is pinned in the app.
+The verification workflow completed successfully: GPG reported a good signature
+from Natanael Copa, and the signer fingerprint matched Alpine's published
+fingerprint. The authenticated archive SHA-256 is
+`d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672`; it is now
+pinned in `AlpineRootfsManifest`. The Android app can therefore verify the
+download against this authenticated digest. The install gate nevertheless remains
+locked because the downloader, extraction orchestration, rootfs validation, and
+atomic activation/rollback installer are not integrated yet.
 
 The manual/push-triggered workflow `.github/workflows/verify-alpine-rootfs.yml`
 downloads the exact versioned archive, checks the signing-key fingerprint,
