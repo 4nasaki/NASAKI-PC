@@ -23,12 +23,12 @@ Initial target: ARM64 Android phone with a Mali-class GPU and 8 GB RAM. Actual s
 
 - Android device diagnostics (ABI, CPU cores, RAM, and Android-reported graphics feature flags).
 - Local Maps & Mods inbox: imports ZIP, PAK, PK3, WAD, BSP, MAP, and 7Z files into app-private storage.
-- Runtime center: checks ARM64 support, reports RAM and available app-storage volume, prepares private workspace folders, and checks for expected Wine, Box64, and graphics bridge files.
+- Runtime center: checks ARM64 support, reports RAM and available app-storage volume, prepares private workspace folders, checks expected runtime files, and displays the audited component targets and their current verification state.
 - Runtime engine boundary: a safe unavailable-engine implementation prevents false launch claims until verified binaries and Android process integration exist.
 - Runtime checks are preliminary file-presence checks, not proof that a runtime binary is compatible or can launch a game.
 - Imported mod files are stored only. Automatic extraction and game installation are not implemented yet.
 
-See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md), and [Runtime integration plan](docs/RUNTIME_INTEGRATION.md).
+See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md), [Runtime integration plan](docs/RUNTIME_INTEGRATION.md), and [Runtime component audit](docs/RUNTIME_COMPONENT_AUDIT.md).
 
 ## Development principles
 
@@ -47,6 +47,7 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion
 - [x] Document safe game-specific mod installation architecture.
 - [x] Add local runtime workspace preparation and preliminary component checks.
 - [x] Define a safe runtime-engine interface and document the Android integration decision.
+- [x] Add an audited runtime component catalog; keep unverified binaries non-installable.
 - [ ] Inspect actual Vulkan device/driver properties on the target phone.
 - [ ] Integrate a maintained Android Wine/Box64 userspace and process setup.
 - [ ] Research and prototype Wine/Box64 integration on Android.
