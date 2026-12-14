@@ -1,6 +1,9 @@
 name: Build PRoot ARM64 packages
 
 on:
+  push:
+    paths:
+      - ".github/workflows/build-proot-arm64.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,18 +23,32 @@ jobs:
           git -C termux-packages checkout d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa
           test "$(git -C termux-packages rev-parse HEAD)" = "d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa"
 
+      - name: Pull and record the official Termux builder image digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/termux/package-builder:latest"
+          docker pull "$image"
+          pinned_image="$(docker image inspect --format='{{index .RepoDigests 0}}' "$image")"
+          test -n "$pinned_image"
+          echo "TERMUX_BUILDER_IMAGE=$pinned_image" >> "$GITHUB_ENV"
+          printf '%s\\n' "$pinned_image" > builder-image.txt
+          printf 'Termux builder image: %s\\n' "$pinned_image" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build PRoot and required ARM64 libraries in official Termux builder
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE/termux-packages:/home/builder/termux-packages" \
             -w /home/builder/termux-packages \
-            ghcr.io/termux/package-builder:latest \
+            "$TERMUX_BUILDER_IMAGE" \
             ./build-package.sh -a aarch64 -I libandroid-shmem libtalloc proot
 
       - name: Verify package architecture and metadata
         run: |
           set -euo pipefail
-          mkdir -p verified-packages
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils file
+          mkdir -p verified-packages extracted-packages
           shopt -s nullglob
           packages=(termux-packages/output/*.deb)
           test "${#packages[@]}" -ge 3
@@ -40,6 +57,9 @@ jobs:
             architecture="$(dpkg-deb -f "$package" Architecture)"
             test "$architecture" = "aarch64"
             dpkg-deb --contents "$package" > /dev/null
+            package_name="$(basename "$package" .deb)"
+            mkdir -p "extracted-packages/$package_name"
+            dpkg-deb --extract "$package" "extracted-packages/$package_name"
             cp "$package" verified-packages/
           done
           printf '%s\n' "Termux recipe commit: d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa" > verified-packages/BUILD-PROVENANCE.txt
