@@ -37,7 +37,8 @@ jobs:
 
       - name: Build PRoot and required ARM64 libraries in official Termux builder
         run: |
-          docker run --rm \
+          test -e /dev/fuse
+          docker run --rm --cap-add SYS_ADMIN --device /dev/fuse:/dev/fuse --security-opt apparmor=unconfined \
             -v "$GITHUB_WORKSPACE/termux-packages:/home/builder/termux-packages" \
             -w /home/builder/termux-packages \
             "$TERMUX_BUILDER_IMAGE" \
