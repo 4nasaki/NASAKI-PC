@@ -115,6 +115,14 @@ jobs:
                   link = header[157:257].split(b"\0", 1)[0].decode("utf-8", "strict")
 
                   normalized = name[:-1] if name.endswith("/") else name
+                  if normalized == ".":
+                      if name not in (".", "./") or kind != b"5" or size:
+                          raise SystemExit(f"Invalid archive-root entry: {name!r}")
+                      entries += 1
+                      if entries > max_entries:
+                          raise SystemExit("Archive has too many entries")
+                      kinds["5"] = kinds.get("5", 0) + 1
+                      continue
                   if not normalized or normalized.startswith("/") or "\\" in normalized:
                       raise SystemExit(f"Unsafe TAR path: {name!r}")
                   if any(part in ("", ".", "..") for part in normalized.split("/")):
