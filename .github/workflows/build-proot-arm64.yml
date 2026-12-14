@@ -71,6 +71,50 @@ jobs:
           find extracted-packages -type f -name '*.so*' -print | sort > verified-packages/SHARED-LIBRARIES.txt
           sha256sum verified-packages/*.deb > verified-packages/SHA256SUMS
 
+      - name: Prepare NASAKI runtime payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p nasaki-runtime/bin nasaki-runtime/lib nasaki-runtime/loader nasaki-runtime/LICENSES
+          proot_binary="$(find extracted-packages -type f -path '*/usr/bin/proot' -print -quit)"
+          loader_binary="$(find extracted-packages -type f -path '*/usr/libexec/proot/loader' -print -quit)"
+          shmem_library="$(find extracted-packages -type f -path '*/usr/lib/libandroid-shmem.so' -print -quit)"
+          talloc_library="$(find extracted-packages -type f -path '*/usr/lib/libtalloc.so.2.5.0' -print -quit)"
+          test -n "$proot_binary" && test -n "$loader_binary" && test -n "$shmem_library" && test -n "$talloc_library"
+          cp "$proot_binary" nasaki-runtime/bin/proot
+          cp "$loader_binary" nasaki-runtime/loader/libproot-loader.so
+          cp "$shmem_library" nasaki-runtime/lib/libandroid-shmem.so
+          cp "$talloc_library" nasaki-runtime/lib/libtalloc.so.2
+          chmod 755 nasaki-runtime/bin/proot nasaki-runtime/loader/libproot-loader.so
+          chmod 644 nasaki-runtime/lib/*.so*
+          cp /usr/share/common-licenses/GPL-2 nasaki-runtime/LICENSES/GPL-2.0.txt
+          cp /usr/share/common-licenses/GPL-3 nasaki-runtime/LICENSES/GPL-3.0.txt
+          cat > nasaki-runtime/RUNTIME-MANIFEST.txt <<'EOF'
+          NASAKI PRoot ARM64 runtime payload
+          Architecture: aarch64 / arm64-v8a
+          PRoot: 5.1.107.105 (GPL-2.0)
+          libandroid-shmem: 0.7
+          libtalloc: 2.5.0 (GPL-3.0)
+          Source recipe commit: d9f0edd5ac1fd77d9f4c22317ce4bf7d8d4e61fa
+          Builder image: ghcr.io/termux/package-builder@sha256:670ab362bcc1d35872370544e2df3d413fb227c9ac15bbb28caa88eb65938dd8
+          PRoot loader is supplied separately as libproot-loader.so and must be passed via PROOT_LOADER.
+          Shared libraries must be supplied via LD_LIBRARY_PATH; the original Termux RUNPATH is not used by NASAKI.
+          This payload is not installed into an APK unless the Android workflow consumes this artifact.
+          EOF
+          (
+            cd nasaki-runtime
+            sha256sum bin/proot loader/libproot-loader.so lib/libandroid-shmem.so lib/libtalloc.so.2 > SHA256SUMS
+          )
+          cat nasaki-runtime/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload NASAKI-ready PRoot runtime payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: nasaki-proot-arm64-runtime
+          path: nasaki-runtime/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload verified ARM64 packages for review
         uses: actions/upload-artifact@v4
         with:
