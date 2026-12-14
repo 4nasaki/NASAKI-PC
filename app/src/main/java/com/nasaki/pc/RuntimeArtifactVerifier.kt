@@ -85,7 +85,7 @@ object RuntimeArtifactVerifier {
      * at the Android host filesystem when created outside a chroot.
      */
     fun resolveSafeSymlinkTarget(stagingRoot: File, entryPath: String, linkTarget: String): java.nio.file.Path? {
-        if (entryPath.isBlank() || linkTarget.isBlank() || linkTarget.contains('\\\\')) return null
+        if (entryPath.isBlank() || linkTarget.isBlank() || linkTarget.contains('\\')) return null
         return try {
             val root = stagingRoot.canonicalFile
             val safeEntry = resolveSafeEntry(root, entryPath) ?: return null
