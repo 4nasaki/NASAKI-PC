@@ -205,7 +205,7 @@ jobs:
                       raise SystemExit(f"Required rootfs path is missing: {path}")
                   if member.issym():
                       link = member.linkname
-                      if link.startswith("//") or "\\\\" in link:
+                      if link.startswith("//") or "\\" in link:
                           raise SystemExit(f"Unsafe symlink in required path: {path} -> {link}")
                       resolved = (posixpath.normpath(link.lstrip("/")) if link.startswith("/")
                                   else posixpath.normpath(posixpath.join(posixpath.dirname(path), link)))
@@ -229,7 +229,7 @@ jobs:
               def check_elf(path):
                   header = read_root_file(path)
                   valid = (
-                      len(header) >= 20 and header[:4] == b"\\x7fELF" and
+                      len(header) >= 20 and header[:4] == b"\x7fELF" and
                       header[4] == 2 and header[5] == 1 and header[6] == 1 and
                       header[18] == 183 and header[19] == 0
                   )
@@ -241,8 +241,8 @@ jobs:
               check_elf("lib/ld-musl-aarch64.so.1")
               print("Alpine release markers and required AArch64 ELF paths validated.")
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as report:
-                  report.write("\\n### Alpine rootfs executable validation\\n\\n")
-                  report.write("- Alpine release marker: 3.25.0\\n- BusyBox, /bin/sh, and musl loader: ELF64 AArch64\\n")
+                  report.write("\n### Alpine rootfs executable validation\n\n")
+                  report.write("- Alpine release marker: 3.25.0\n- BusyBox, /bin/sh, and musl loader: ELF64 AArch64\n")
           PY
 
       - name: Upload authenticated checksum record
