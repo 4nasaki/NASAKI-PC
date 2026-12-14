@@ -2,8 +2,13 @@ name: Verify Alpine ARM64 rootfs signature
 
 on:
   push:
+    branches: [ "main" ]
     paths:
       - ".github/workflows/verify-alpine-rootfs.yml"
+      - "app/src/main/java/com/nasaki/pc/SafeTarGzExtractor.kt"
+      - "app/src/main/java/com/nasaki/pc/RuntimeArtifactVerifier.kt"
+      - "app/src/main/java/com/nasaki/pc/AlpineRootfsInstaller.kt"
+      - "app/src/test/java/com/nasaki/pc/AlpineRootfsArchiveIntegrationTest.kt"
   workflow_dispatch:
 
 permissions:
