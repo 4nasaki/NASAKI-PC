@@ -12,6 +12,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.runtime.LaunchedEffect
+import android.view.InputDevice
+import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,9 +51,29 @@ fun NasakiDesktopScreen(
 ) {
     var startOpen by remember { mutableStateOf(false) }
     var activeWindow by remember { mutableStateOf<String?>(null) }
+    val focusRequester = remember { FocusRequester() }
+    val connectedDevices = remember { InputDevice.getDeviceIds().mapNotNull { InputDevice.getDevice(it) }.filter { !it.isVirtual } }
+    val keyboardConnected = connectedDevices.any { (it.sources and InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD }
+    val mouseConnected = connectedDevices.any { (it.sources and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE }
+    val controllerConnected = connectedDevices.any { (it.sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (it.sources and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     Surface(modifier = Modifier.fillMaxSize(), color = DesktopBg) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().focusRequester(focusRequester).onPreviewKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            val code = event.nativeKeyEvent.keyCode
+            when {
+                event.isCtrlPressed && code == AndroidKeyEvent.KEYCODE_SPACE -> { startOpen = !startOpen; true }
+                code == AndroidKeyEvent.KEYCODE_ESCAPE && startOpen -> { startOpen = false; true }
+                event.isCtrlPressed && code == AndroidKeyEvent.KEYCODE_Q -> { onExitDesktop(); true }
+                code == AndroidKeyEvent.KEYCODE_BUTTON_B -> { if (startOpen) startOpen = false else activeWindow = null; true }
+                code == AndroidKeyEvent.KEYCODE_BUTTON_START -> { startOpen = !startOpen; true }
+                code == AndroidKeyEvent.KEYCODE_DPAD_CENTER || code == AndroidKeyEvent.KEYCODE_BUTTON_A -> { if (startOpen) { startOpen = false; onRuntime() } else startOpen = true; true }
+                code == AndroidKeyEvent.KEYCODE_BUTTON_X -> { onFiles(); true }
+                code == AndroidKeyEvent.KEYCODE_BUTTON_Y -> { onDiagnostics(); true }
+                else -> false
+            }
+        }.focusable()) {
             Column(modifier = Modifier.fillMaxSize().padding(22.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -53,7 +84,10 @@ fun NasakiDesktopScreen(
                         Text("NASAKI OS", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                         Text("DESKTOP ENVIRONMENT", color = DesktopMuted, fontSize = 9.sp, letterSpacing = 2.sp)
                     }
-                    Text("LOCAL • ANDROID HOST", color = DesktopMuted, fontSize = 9.sp)
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("LOCAL • ANDROID HOST", color = DesktopMuted, fontSize = 9.sp)
+                        Text("KEY ${if (keyboardConnected) "ON" else "—"}  •  MOUSE ${if (mouseConnected) "ON" else "—"}  •  GAMEPAD ${if (controllerConnected) "ON" else "—"}", color = if (controllerConnected) Color(0xFFB9E5C8) else DesktopMuted, fontSize = 8.sp)
+                    }
                 }
 
                 Spacer(Modifier.height(30.dp))
@@ -98,8 +132,8 @@ fun NasakiDesktopScreen(
             ) {
                 Text("◈  NASAKI", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { startOpen = !startOpen })
-                Text("Desktop", color = DesktopMuted, fontSize = 11.sp)
-                Text("↩ Android", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                Text("Ctrl + Space  •  Start", color = DesktopMuted, fontSize = 10.sp)
+                Text("Ctrl + Q  •  Android", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable { onExitDesktop() })
             }
 
