@@ -4,31 +4,32 @@ NASAKI PC is an experimental, local-first Android application exploring ways to 
 
 ## Project status
 
-Early development. The app has a Compose UI, device diagnostics, a local maps/mods inbox, and a runtime center that prepares private folders and checks for runtime component files. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
+Early development. The app has a Compose UI, device diagnostics, a local maps/mods inbox, a runtime center, and a native Vulkan hardware probe. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
 
 ## Target device profile
 
-Initial target: ARM64 Android phone with a Mali-class GPU and 8 GB RAM. Actual support depends on Android version, graphics drivers, available memory, thermal limits, and each game's requirements.
+Initial target: ARM64 Android phone with a Mali-G720-class GPU and 8 GB RAM. Actual support depends on Android version, graphics drivers, available memory, thermal limits, and each game's requirements.
 
 ## Planned architecture
 
 - **Android app:** Kotlin and Jetpack Compose.
 - **Compatibility:** investigate Wine for Windows API compatibility.
 - **CPU translation:** investigate Box64 and related projects for x86_64-to-ARM64 translation, subject to Android integration and licensing.
-- **Graphics:** evaluate Vulkan device support and translation layers such as DXVK. Do not assume Adreno-only drivers such as Turnip work on Mali.
+- **Graphics:** native Vulkan probe now queries the Android Vulkan loader and physical device. Evaluate Mali Vulkan implementations and translation layers such as DXVK only after inspecting real device capabilities. Do not assume Adreno-only drivers such as Turnip work on Mali.
 - **Game conversion:** investigate native ports/recompilation only where source code, engine tooling, and licenses permit it. A universal automatic conversion of arbitrary closed-source games is not realistic.
 - **Maps & mods:** local content inbox now; future game-specific adapters, safe package inspection, install previews, backups, rollback, and trusted catalogs.
 
 ## Current app features
 
 - Android device diagnostics (ABI, CPU cores, RAM, and Android-reported graphics feature flags).
+- Native Vulkan probe (physical device name/vendor/device IDs, driver-reported Vulkan API version, raw driver version, extensions, queue families, and device-local memory heaps).
 - Local Maps & Mods inbox: imports ZIP, PAK, PK3, WAD, BSP, MAP, and 7Z files into app-private storage.
-- Runtime center: checks ARM64 support, reports RAM and available app-storage volume, prepares private workspace folders, checks expected runtime files, and displays the audited component targets and their current verification state.
+- Runtime center: checks ARM64 support, reports RAM and available app-storage volume, prepares private workspace folders, checks expected runtime files, and displays audited component targets and their current verification state.
 - Runtime engine boundary: a safe unavailable-engine implementation prevents false launch claims until verified binaries and Android process integration exist.
 - Runtime checks are preliminary file-presence checks, not proof that a runtime binary is compatible or can launch a game.
 - Imported mod files are stored only. Automatic extraction and game installation are not implemented yet.
 
-See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md), [Runtime integration plan](docs/RUNTIME_INTEGRATION.md),  [Runtime component audit](docs/RUNTIME_COMPONENT_AUDIT.md), and [NASAKI Graphics Bridge plan](docs/NASAKI_GRAPHICS_BRIDGE.md).
+See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md), [Runtime integration plan](docs/RUNTIME_INTEGRATION.md), [Runtime component audit](docs/RUNTIME_COMPONENT_AUDIT.md), and [NASAKI Graphics Bridge plan](docs/NASAKI_GRAPHICS_BRIDGE.md).
 
 ## Development principles
 
@@ -49,9 +50,10 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion
 - [x] Define a safe runtime-engine interface and document the Android integration decision.
 - [x] Add an audited runtime component catalog; keep unverified binaries non-installable.
 - [x] Define the NASAKI Graphics Bridge architecture and Mali validation milestones.
-- [ ] Inspect actual Vulkan device/driver properties on the target phone.
+- [x] Implement a native Vulkan physical-device probe.
+- [ ] Run the probe on the target POCO phone and inspect the actual driver report.
+- [ ] Check PanVK compatibility against the phone's exact kernel and vendor driver stack.
 - [ ] Integrate a maintained Android Wine/Box64 userspace and process setup.
-- [ ] Research and prototype Wine/Box64 integration on Android.
 - [ ] Validate graphics translation on the target Mali GPU.
 - [ ] Add a game registry and per-game launch profiles.
 - [ ] Add safe ZIP inspection and package manifests.
@@ -60,4 +62,4 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion
 
 ## Important limitations
 
-Not every Windows game can run on Android. Anti-cheat, DRM, unsupported CPU instructions, graphics APIs, drivers, memory use, and thermal throttling can prevent a game from launching or running acceptably. Map/mod support does not make an otherwise unsupported game compatible.
+The Vulkan probe reports what the device exposes; it does not prove DXVK, Wine, Box64, or any Windows game will work. Not every Windows game can run on Android. Anti-cheat, DRM, unsupported CPU instructions, graphics APIs, drivers, memory use, and thermal throttling can prevent a game from launching or running acceptably. Map/mod support does not make an otherwise unsupported game compatible.
