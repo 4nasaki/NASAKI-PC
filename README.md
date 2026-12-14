@@ -28,7 +28,7 @@ Initial target: ARM64 Android phone with a Mali-class GPU and 8 GB RAM. Actual s
 - Runtime checks are preliminary file-presence checks, not proof that a runtime binary is compatible or can launch a game.
 - Imported mod files are stored only. Automatic extraction and game installation are not implemented yet.
 
-See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md), [Runtime integration plan](docs/RUNTIME_INTEGRATION.md), and [Runtime component audit](docs/RUNTIME_COMPONENT_AUDIT.md).
+See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion architecture](docs/NATIVE_CONVERSION_ARCHITECTURE.md), [Runtime integration plan](docs/RUNTIME_INTEGRATION.md),  [Runtime component audit](docs/RUNTIME_COMPONENT_AUDIT.md), and [NASAKI Graphics Bridge plan](docs/NASAKI_GRAPHICS_BRIDGE.md).
 
 ## Development principles
 
@@ -48,6 +48,7 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion
 - [x] Add local runtime workspace preparation and preliminary component checks.
 - [x] Define a safe runtime-engine interface and document the Android integration decision.
 - [x] Add an audited runtime component catalog; keep unverified binaries non-installable.
+- [x] Define the NASAKI Graphics Bridge architecture and Mali validation milestones.
 - [ ] Inspect actual Vulkan device/driver properties on the target phone.
 - [ ] Integrate a maintained Android Wine/Box64 userspace and process setup.
 - [ ] Research and prototype Wine/Box64 integration on Android.
