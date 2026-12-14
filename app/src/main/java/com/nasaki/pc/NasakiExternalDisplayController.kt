@@ -2,32 +2,16 @@ package com.nasaki.pc
 
 import android.app.Activity
 import android.app.Presentation
-import android.content.Context
+import android.graphics.Color
 import android.hardware.display.DisplayManager
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Display
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.setContent
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 
 /**
  * Renders a separate NASAKI presentation only when Android exposes a secondary
@@ -35,7 +19,7 @@ import androidx.compose.ui.unit.sp
  */
 class NasakiExternalDisplayController(private val activity: Activity) {
     private val displayManager =
-        activity.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        activity.getSystemService(android.content.Context.DISPLAY_SERVICE) as DisplayManager
     private val presentations = mutableMapOf<Int, NasakiDesktopPresentation>()
     private val handler = Handler(Looper.getMainLooper())
     private var listening = false
@@ -89,57 +73,82 @@ private class NasakiDesktopPresentation(
     activity: Activity,
     display: Display
 ) : Presentation(activity, display) {
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val composeView = ComposeView(context).apply {
-            setContent {
-                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF090A0D)) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(36.dp),
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text("NASAKI OS", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
-                                Text("EXTERNAL WORKSPACE", color = Color(0xFF9A9EAA), fontSize = 10.sp, letterSpacing = 2.sp)
-                            }
-                            Text("LOCAL SESSION", color = Color(0xFFB9E5C8), fontSize = 11.sp)
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text("Your desktop display", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light)
-                            Text("NASAKI is rendering on an Android presentation display.", color = Color(0xFFB7BAC4), fontSize = 15.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                ExternalAppTile("MY FILES", "Local workspace")
-                                ExternalAppTile("RUNTIME", "Linux environment pending")
-                                ExternalAppTile("BROWSER", "Android WebView")
-                            }
-                        }
-                        Text(
-                            "This is a secondary-display shell. It does not yet mean a Linux desktop or PC games are running.",
-                            color = Color(0xFF777D89),
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-            }
-        }
-        setContentView(composeView)
-    }
-}
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
 
-@androidx.compose.runtime.Composable
-private fun ExternalAppTile(title: String, subtitle: String) {
-    Column(
-        modifier = Modifier
-            .background(Color(0xFF17191F), RoundedCornerShape(16.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Color(0xFF9A9EAA), fontSize = 11.sp)
+        fun text(
+            value: String,
+            size: Float,
+            color: Int,
+            bold: Boolean = false
+        ) = TextView(context).apply {
+            this.text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(9, 10, 13))
+            setPadding(dp(36), dp(28), dp(36), dp(24))
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val header = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brand = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(text("NASAKI OS", 20f, Color.WHITE, true))
+        brand.addView(text("EXTERNAL WORKSPACE", 10f, Color.LTGRAY))
+        header.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(text("LOCAL SESSION", 11f, Color.rgb(185, 229, 200), true))
+        root.addView(header)
+
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(54), 0, dp(54))
+        }
+        content.addView(text("Your desktop display", 34f, Color.WHITE))
+        val description = text(
+            "NASAKI is rendering on an Android presentation display.",
+            15f,
+            Color.LTGRAY
+        )
+        description.setPadding(0, dp(12), 0, dp(24))
+        content.addView(description)
+
+        val tiles = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        fun addTile(title: String, subtitle: String) {
+            val tile = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(Color.rgb(23, 25, 31))
+                setPadding(dp(18), dp(18), dp(18), dp(18))
+                addView(text(title, 13f, Color.WHITE, true))
+                val sub = text(subtitle, 11f, Color.LTGRAY)
+                sub.setPadding(0, dp(8), 0, 0)
+                addView(sub)
+            }
+            val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            params.setMargins(0, 0, dp(12), 0)
+            tiles.addView(tile, params)
+        }
+        addTile("MY FILES", "Local workspace")
+        addTile("RUNTIME", "Linux environment pending")
+        addTile("BROWSER", "Android WebView")
+        content.addView(tiles)
+        root.addView(content, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+
+        root.addView(text(
+            "This is a secondary-display shell. A Linux desktop and PC games are not running yet.",
+            11f,
+            Color.GRAY
+        ))
+        setContentView(root)
     }
 }
