@@ -1,8 +1,7 @@
 package com.nasaki.pc
 
 /**
- * Audited source metadata for the first PRoot build candidate.
- * These values describe source code, not an installable binary.
+ * Source and build metadata for the PRoot ARM64 runtime that passed CI packaging.
  */
 object LinuxRuntimeManifest {
     const val PROOT_VERSION = "5.1.107.105"
@@ -17,7 +16,7 @@ object LinuxRuntimeManifest {
 
     fun isValid(): Boolean =
         PROOT_VERSION.isNotBlank() &&
-            SOURCE_URL.startsWith("https://") &&
+            SOURCE_URL == "https://github.com/termux/proot/archive/v${PROOT_VERSION}.zip" &&
             SOURCE_SHA256.length == 64 &&
             SOURCE_SHA256.all { it in "0123456789abcdef" } &&
             LICENSE == "GPL-2.0"
