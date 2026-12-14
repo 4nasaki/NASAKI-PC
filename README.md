@@ -4,7 +4,7 @@ NASAKI PC is an experimental, local-first Android application project exploring 
 
 ## Project status
 
-Early development. This repository currently contains the project plan and architecture only. It is **not yet a working Windows-game emulator**, and game compatibility has not been demonstrated.
+Early development. The repository contains an Android UI skeleton and a basic device diagnostics screen. It is **not yet a working Windows-game emulator**, and game compatibility has not been demonstrated.
 
 ## Target device profile
 
@@ -28,9 +28,9 @@ Initial development target: Android phone with an ARM64 CPU, Mali-class GPU, and
 
 ## Roadmap
 
-- [ ] Create the Android application skeleton.
-- [ ] Detect device ABI, Android version, RAM, Vulkan support, and GPU/driver information.
-- [ ] Build a runtime capability and diagnostics screen.
+- [x] Create the initial Android application skeleton.
+- [x] Add an on-device diagnostics screen for Android version, ABI, CPU cores, RAM, and Android-reported Vulkan feature flags.
+- [ ] Read actual Vulkan device/driver properties and validate graphics API support on target hardware.
 - [ ] Research and prototype Wine/Box64 integration on Android.
 - [ ] Validate Vulkan graphics translation on the target Mali GPU.
 - [ ] Add per-game configuration and launch management.
