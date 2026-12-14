@@ -51,12 +51,15 @@ class MainActivity : ComponentActivity() {
                 var showDiagnostics by remember { mutableStateOf(false) }
                 var showContentLibrary by remember { mutableStateOf(false) }
                 var showRuntimeCenter by remember { mutableStateOf(false) }
+                var showBrowser by remember { mutableStateOf(false) }
                 when {
+                    showBrowser -> NasakiBrowserScreen(onBack = { showBrowser = false })
                     desktopMode -> NasakiDesktopScreen(
                         onExitDesktop = { desktopMode = false },
                         onDiagnostics = { desktopMode = false; showDiagnostics = true },
                         onFiles = { desktopMode = false; showContentLibrary = true },
-                        onRuntime = { desktopMode = false; showRuntimeCenter = true }
+                        onRuntime = { desktopMode = false; showRuntimeCenter = true },
+                        onBrowser = { desktopMode = false; showBrowser = true }
                     )
                     showDiagnostics -> DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
                     showContentLibrary -> ContentLibraryScreen(onBack = { showContentLibrary = false })
