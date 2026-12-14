@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,7 +56,7 @@ fun DeviceDiagnosticsScreen(onBack: () -> Unit) {
             text = "‹  BACK",
             color = Color(0xFFB7B7C0),
             fontSize = 13.sp,
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp)
         )
         Text("DEVICE DIAGNOSTICS", color = Color(0xFF9A9AA3), fontSize = 11.sp, letterSpacing = 2.sp)
         Text("Hardware profile", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
@@ -76,11 +77,6 @@ fun DeviceDiagnosticsScreen(onBack: () -> Unit) {
             color = Color(0xFF9999A3),
             fontSize = 12.sp,
             lineHeight = 18.sp
-        )
-        Text(
-            "Tap BACK above to return.",
-            color = Color(0xFF686872),
-            fontSize = 11.sp
         )
     }
 }
