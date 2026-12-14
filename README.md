@@ -1,10 +1,10 @@
 # NASAKI PC
 
-NASAKI PC is an experimental, local-first Android application exploring ways to run selected desktop PC games on Android devices. The goal is on-device execution, not cloud streaming.
+NASAKI PC is evolving into NASAKI OS: a local-first Android-hosted desktop environment that lets a phone act like a compact PC while keeping Android underneath. The project also explores on-device execution of selected desktop PC games, not cloud streaming.
 
 ## Project status
 
-Early development. The app has a Compose UI, device diagnostics, a local maps/mods inbox, a runtime center, and a native Vulkan hardware probe. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
+Early development. The app has a Compose UI, an early NASAKI desktop shell preview, device diagnostics, a local maps/mods inbox, a runtime center, and a native Vulkan hardware probe. It is **not yet a working Windows-game emulator**. No Windows game has been demonstrated running in NASAKI PC.
 
 ## Target device profile
 
@@ -21,7 +21,7 @@ Initial target: ARM64 Android phone with a Mali-G720-class GPU and 8 GB RAM. Act
 
 ## Current app features
 
-- Android device diagnostics (ABI, CPU cores, RAM, and Android-reported graphics feature flags).
+- NASAKI OS desktop shell preview with a desktop-style home workspace, app tiles, Start panel, and taskbar-like bottom bar. This is an app-level desktop environment, not a replacement Android OS or system-wide desktop mode yet.\n- Android device diagnostics (ABI, CPU cores, RAM, and Android-reported graphics feature flags).
 - Native Vulkan probe (physical device name/vendor/device IDs, driver-reported Vulkan API version, raw driver version, extensions, queue families, and device-local memory heaps).
 - Local Maps & Mods inbox: imports ZIP, PAK, PK3, WAD, BSP, MAP, and 7Z files into app-private storage.
 - Runtime center: checks ARM64 support, reports RAM and available app-storage volume, prepares private workspace folders, checks expected runtime files, and displays audited component targets and their current verification state.
@@ -42,7 +42,7 @@ See [Maps & Mods architecture](docs/MAPS_AND_MODS_DESIGN.md), [Native conversion
 
 ## Roadmap
 
-- [x] Create the Android application skeleton.
+- [x] Create the Android application skeleton.\n- [x] Add the first NASAKI OS desktop shell preview inside the Android app.\n- [ ] Add resizable multi-window app surfaces and keyboard/mouse navigation.\n- [ ] Add a desktop launcher and app shortcuts using supported Android APIs.\n- [ ] Evaluate external-display and Android desktop-mode integration on supported devices.
 - [x] Add basic device diagnostics.
 - [x] Add a local maps/mods file inbox.
 - [x] Document safe game-specific mod installation architecture.
