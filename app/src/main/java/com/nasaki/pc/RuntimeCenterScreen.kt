@@ -38,6 +38,7 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
     val linuxStatus = remember { LinuxRuntimeEngine.inspect(context) }
     val message = remember { mutableStateOf("Runtime components have not been installed.") }
     val testing = remember { mutableStateOf(false) }
+    val installingAlpine = remember { mutableStateOf(false) }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     Column(
@@ -92,7 +93,38 @@ fun RuntimeCenterScreen(onBack: () -> Unit) {
             RuntimeRow("Metadata", if (AlpineRootfsManifest.metadataIsValid()) "CHECKED" else "INVALID")
             RuntimeRow("Authenticated SHA-256", if (AlpineRootfsManifest.artifactTrustIsValid()) "VERIFIED" else "NOT VERIFIED")
             RuntimeRow("Install gate", if (AlpineRootfsManifest.isInstallable()) "OPEN" else "LOCKED")
-            Text("The archive digest and TAR layout were authenticated and audited in CI. Installer code is present, but its install control stays disabled until the Android build tests and POCO X8 Pro installation/rollback tests pass. PRoot is still required to start Linux.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+            Text("The archive digest and TAR layout were authenticated and audited in CI. The installer is now available for on-device validation; its first installation and rollback must still be tested on this POCO X8 Pro. PRoot is still required to start Linux.", color = Color(0xFF777781), fontSize = 10.sp, lineHeight = 15.sp)
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(RuntimeSurface, RoundedCornerShape(14.dp))
+                .clickable(enabled = AlpineRootfsManifest.isInstallable() && !installingAlpine.value) {
+                    installingAlpine.value = true
+                    message.value = "Preparing Alpine Linux installation…"
+                    Thread {
+                        val result = AlpineRootfsInstaller.install(context.applicationContext) { progress ->
+                            mainHandler.post { message.value = progress }
+                        }
+                        mainHandler.post {
+                            snapshot.value = RuntimeEnvironment.inspect(context)
+                            message.value = result.detail
+                            installingAlpine.value = false
+                        }
+                    }.start()
+                }
+                .padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                if (installingAlpine.value) "INSTALLING ALPINE LINUX…" else "INSTALL ALPINE ARM64",
+                color = if (AlpineRootfsManifest.isInstallable()) Color.White else Color(0xFF777781),
+                fontSize = 13.sp, fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Downloads the authenticated 3.25.0 rootfs, checks SHA-256, extracts into private staging, validates ARM64 executables, then activates it with rollback protection. PRoot is still needed to start Linux.",
+                color = Color(0xFF9A9AA3), fontSize = 11.sp, lineHeight = 16.sp
+            )
         }
 
         Column(
