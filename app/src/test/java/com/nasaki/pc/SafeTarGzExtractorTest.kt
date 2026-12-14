@@ -26,7 +26,7 @@ class SafeTarGzExtractorTest {
             assertEquals("NAME=Alpine\n", File(staging, "etc/os-release").readText())
             assertTrue(File(staging, "etc").isDirectory)
             assertTrue(File(staging, "usr/bin/nasaki-test").canExecute())
-            assertEquals(3, result.entries)
+            assertEquals(4, result.entries)
         } finally {
             archive.delete()
             staging.deleteRecursively()
