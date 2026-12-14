@@ -52,10 +52,16 @@ fun NasakiDesktopScreen(
     var startOpen by remember { mutableStateOf(false) }
     var activeWindow by remember { mutableStateOf<String?>(null) }
     val focusRequester = remember { FocusRequester() }
-    val connectedDevices = remember { InputDevice.getDeviceIds().mapNotNull { InputDevice.getDevice(it) }.filter { !it.isVirtual } }
-    val keyboardConnected = connectedDevices.any { (it.sources and InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD }
-    val mouseConnected = connectedDevices.any { (it.sources and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE }
-    val controllerConnected = connectedDevices.any { (it.sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (it.sources and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK }
+    val connectedDevices: List<InputDevice> = remember {
+        InputDevice.getDeviceIds().map { deviceId: Int -> InputDevice.getDevice(deviceId) }
+            .filterNotNull()
+            .filter { device: InputDevice -> !device.isVirtual }
+    }
+    val keyboardConnected = connectedDevices.any { device -> device.supportsSource(InputDevice.SOURCE_KEYBOARD) }
+    val mouseConnected = connectedDevices.any { device -> device.supportsSource(InputDevice.SOURCE_MOUSE) }
+    val controllerConnected = connectedDevices.any { device ->
+        device.supportsSource(InputDevice.SOURCE_GAMEPAD) || device.supportsSource(InputDevice.SOURCE_JOYSTICK)
+    }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     Surface(modifier = Modifier.fillMaxSize(), color = DesktopBg) {
