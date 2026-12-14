@@ -48,10 +48,14 @@ class MainActivity : ComponentActivity() {
                 )
             ) {
                 var showDiagnostics by remember { mutableStateOf(false) }
-                if (showDiagnostics) {
-                    DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
-                } else {
-                    NasakiHomeScreen(onDiagnostics = { showDiagnostics = true })
+                var showContentLibrary by remember { mutableStateOf(false) }
+                when {
+                    showDiagnostics -> DeviceDiagnosticsScreen(onBack = { showDiagnostics = false })
+                    showContentLibrary -> ContentLibraryScreen(onBack = { showContentLibrary = false })
+                    else -> NasakiHomeScreen(
+                        onDiagnostics = { showDiagnostics = true },
+                        onContentLibrary = { showContentLibrary = true }
+                    )
                 }
             }
         }
@@ -59,7 +63,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun NasakiHomeScreen(onDiagnostics: () -> Unit) {
+private fun NasakiHomeScreen(onDiagnostics: () -> Unit, onContentLibrary: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = NasakiBackground) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp),
@@ -82,7 +86,7 @@ private fun NasakiHomeScreen(onDiagnostics: () -> Unit) {
             ) {
                 Text("YOUR PC LIBRARY", fontSize = 11.sp, letterSpacing = 1.6.sp, color = Color(0xFF9A9AA3))
                 Spacer(Modifier.height(12.dp))
-                Text("Your games.\nOn your device.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Your games.\\nOn your device.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 Spacer(Modifier.height(10.dp))
                 Text("The local gaming environment is being built. No cloud streaming.", fontSize = 14.sp, lineHeight = 21.sp, color = Color(0xFFB7B7C0))
             }
@@ -94,12 +98,16 @@ private fun NasakiHomeScreen(onDiagnostics: () -> Unit) {
                 status = "OPEN",
                 modifier = Modifier.clickable(onClick = onDiagnostics)
             )
+            StatusRow(
+                label = "Maps & Mods library",
+                status = "OPEN",
+                modifier = Modifier.clickable(onClick = onContentLibrary)
+            )
             StatusRow("Compatibility runtime", "NOT INSTALLED")
-            StatusRow("Game library", "COMING SOON")
 
             Spacer(Modifier.weight(1f))
             Text(
-                "NASAKI PC  •  EXPERIMENTAL BUILD 0.2.0",
+                "NASAKI PC  •  EXPERIMENTAL BUILD 0.3.0",
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 fontSize = 10.sp,
                 letterSpacing = 1.sp,
