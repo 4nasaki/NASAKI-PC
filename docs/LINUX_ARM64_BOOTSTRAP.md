@@ -1,6 +1,6 @@
 # NASAKI Linux ARM64 bootstrap plan
 
-Status: workspace layout prepared; no Linux distribution or runtime executable is installed yet.
+Status: Alpine rootfs installer and PRoot ARM64 package pipeline implemented; device installation and execution tests are still pending.
 
 ## Goal
 
@@ -17,7 +17,7 @@ All paths are relative to the app-private `filesDir/nasaki-pc` directory:
 - `linux/manifests`: pinned source, version, license, ABI and SHA-256 metadata.
 - `linux/backups`: last known-good root filesystem for rollback.
 
-The app currently creates these directories and reports whether they exist. Directory presence does not mean Linux is installed.
+The app creates these directories and reports whether they exist. The Alpine installer can populate the rootfs after the user runs it in the app; directory presence alone does not mean Linux is installed.
 
 ## Runtime approach
 
@@ -48,22 +48,22 @@ The app currently creates these directories and reports whether they exist. Dire
 
 ## Current implementation boundary
 
-`RuntimeEnvironment` prepares and inspects the private directory layout. `AlpineRootfsInstaller` now contains the download, pinned SHA-256 verification, staging extraction, Alpine/ELF validation, ready-marker creation, and backup/rollback sequence. It is deliberately not exposed as an install button yet: `AlpineRootfsManifest.INSTALLER_READY` remains false until the complete build/test pass and on-device validation. The Linux process engine remains disabled, and no PRoot executable is installed.
+`RuntimeEnvironment` prepares and inspects the private directory layout. `AlpineRootfsInstaller` now contains the download, pinned SHA-256 verification, staging extraction, Alpine/ELF validation, ready-marker creation, and backup/rollback sequence. It is deliberately not exposed as an install button yet: `AlpineRootfsManifest.INSTALLER_READY` remains false until the complete build/test pass and on-device validation. The Linux process engine remains disabled until the runtime payload is installed and the smoke test succeeds on the phone.
 
 
-## PRoot source audit (pinned candidate; not yet packaged)
+## PRoot source and binary audit
 
 The Termux package recipe currently identifies the upstream PRoot source as:
 
 - Upstream project: https://github.com/termux/proot
-- Candidate version: `5.1.107.102`
-- Source archive: `https://github.com/termux/proot/archive/v5.1.107.102.zip`
-- Source SHA-256: `30d12a6e2cc4147123756ff58edea262d3083bbc238c12d0ab9b39e3d1c40852`
+- Built version: `5.1.107.105`
+- Source archive: `https://github.com/termux/proot/archive/v5.1.107.105.zip`
+- Source SHA-256: `d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971`
 - License: GPL-2.0
 - Termux package dependencies: `libandroid-shmem` and `libtalloc`
 - Termux build option: `PROOT_WITH_LIBANDROID_SHMEM=true`
 
-This is a reproducible source reference, not a ready-to-run Android executable. NASAKI must build and package PRoot plus its required libraries for arm64-v8a, or otherwise supply compatible audited binaries. Do not copy an arbitrary PRoot binary and assume its ABI or dependencies match.
+The pinned Termux recipe was built successfully for aarch64. The official builder image is pinned to `ghcr.io/termux/package-builder@sha256:670ab362bcc1d35872370544e2df3d413fb227c9ac15bbb28caa88eb65938dd8`. The resulting packages were reviewed: PRoot is ELF64 AArch64 for Android API 24, with dependencies on `libtalloc.so.2` and `libandroid-shmem.so`; both dependencies are included in the runtime payload. The separate PRoot loader is also ELF64 AArch64 and statically linked.
 
 Reference recipe: https://github.com/termux/termux-packages/blob/master/packages/proot/build.sh
 
@@ -109,9 +109,7 @@ download against this authenticated digest. `AlpineRootfsInstaller` now
 implements the HTTPS download, size cap, SHA-256 verification, safe staging
 extraction, Alpine release-marker checks, ELF64/AArch64 checks for BusyBox and
 the musl loader, ready-marker creation, and rollback-protected activation.
-The UI install gate remains locked until the installer passes the current CI
-suite and is validated on the POCO X8 Pro; the installer is not yet invoked
-automatically or by a visible install control.
+The Alpine installer is exposed through a user-initiated Runtime Center control after the CI suite passes. The first install, interruption handling, insufficient-storage behavior, and rollback still require on-device validation on the POCO X8 Pro.
 
 The manual/push-triggered workflow `.github/workflows/verify-alpine-rootfs.yml`
 downloads the exact versioned archive, checks the signing-key fingerprint,
