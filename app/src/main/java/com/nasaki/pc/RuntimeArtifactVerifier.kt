@@ -94,7 +94,6 @@ object RuntimeArtifactVerifier {
                 if (linkTarget.startsWith("//")) return null
                 File(root, linkTarget.removePrefix("/")).canonicalFile
             } else {
-                if (linkTarget.split('/').any { it.isEmpty() || it == "." }) return null
                 File(parent, linkTarget).canonicalFile
             }
             val prefix = root.path.trimEnd(File.separatorChar) + File.separator
